@@ -1,0 +1,18 @@
+ICONES PROVISORIOS
+==================
+Os arquivos desta pasta e o arquivo images/logo.png sao um icone PROVISORIO
+(monograma "JS" com mira), criados apenas para que o app ja seja instalavel.
+Eles NAO sao o icone oficial.
+
+Para colocar o seu icone oficial:
+  1) Rode:  python tools/gerar-icones.py caminho/da/sua-imagem.png
+     (gera TODOS os tamanhos abaixo automaticamente), ou substitua a mao:
+       icon-192.png            192x192  (qualquer)
+       icon-512.png            512x512  (qualquer)
+       icon-maskable-192.png   192x192  (arte dentro do circulo central de 80%)
+       icon-maskable-512.png   512x512  (idem)
+       apple-touch-icon.png    180x180
+       favicon-32.png          32x32
+       ../images/logo.png      512x512  (usado na abertura e no cabecalho)
+  2) Rode:  python tools/atualizar-cache.py   (forca o celular a baixar os novos arquivos)
+  3) Publique de novo.

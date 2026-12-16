@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Regedit / Brevent / Celular liso — mesma identidade, acento azul neon só nestas telas
+   ========================================================================== */
+body[data-route^="regedit"],body[data-route="brevent"],body[data-route="liso"]{
+  --red:#1c70e4;--red2:#63b3ff;--redd:#0d2c5e;--redg:rgba(47,140,255,.16);
+}
+body[data-route^="regedit"]::after,body[data-route="brevent"]::after,body[data-route="liso"]::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(70% 28% at 50% 0,rgba(47,140,255,.13),transparent 72%)}
+body[data-route^="regedit"] .h-page em,body[data-route="brevent"] .h-page em,body[data-route="liso"] .h-page em{text-shadow:0 0 22px rgba(99,179,255,.5)}
+body[data-route^="regedit"] ::selection,body[data-route="brevent"] ::selection,body[data-route="liso"] ::selection{background:#1c70e4}
+.mb1{margin-bottom:8px}
+.lnk{color:var(--red2);text-decoration:underline;text-underline-offset:3px}
+.warn-t{color:var(--warn)}
+
+/* ---- cartões de categoria ---- */
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rcard{position:relative;display:flex;flex-direction:column;gap:6px;min-height:156px;padding:14px;background:var(--s1);border:1px solid var(--ln);border-radius:var(--r2);overflow:hidden;transition:border-color .15s,box-shadow .15s,transform .12s}
+.rcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--red),transparent);opacity:.55}
+.rcard:active{border-color:var(--red);box-shadow:0 0 22px rgba(47,140,255,.22);transform:scale(.99)}
+.rcn{font:700 11px/1 var(--fm);letter-spacing:.08em;color:var(--ink3)}
+.rci{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--redd);border-radius:var(--r3);color:var(--red2);background:rgba(47,140,255,.08);box-shadow:0 0 14px rgba(47,140,255,.14) inset}
+.rcard b{margin-top:4px;font:700 15px/1.2 var(--fb)}
+.rcard small{font-size:12px;line-height:1.35;color:var(--ink3)}
+.rcb{position:absolute;top:12px;right:12px}
+@media (max-width:339px){.rgrid{grid-template-columns:1fr}}
+
+/* ---- cartão de item ---- */
+.rc{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);box-shadow:0 0 28px rgba(47,140,255,.05)}
+.rc.off{opacity:.85}
+.rc-tag{display:inline-block;padding:3px 7px;border:1px solid var(--redd);border-radius:4px;font:700 10px/1.2 var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--red2);background:rgba(47,140,255,.08)}
+.rc-t{margin-top:8px;font:700 25px/1.05 var(--fd);letter-spacing:.03em;text-transform:uppercase;overflow-wrap:anywhere}
+.rc-d{font-size:14.5px;color:var(--ink2);line-height:1.5}
+.rc-do{font:400 12px/1.5 var(--fm);color:var(--ink3);overflow-wrap:anywhere}
+.pc{padding:12px;background:var(--s2);border:1px solid var(--ln);border-radius:var(--r2)}
+
+/* ---- ATIVAR / DESATIVAR ---- */
+.runner{display:flex;flex-direction:column;gap:12px}
+.rb-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rb-row.one{grid-template-columns:1fr}
+.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 8px;background:var(--s2);border:1px solid var(--ln2);border-radius:var(--r2);color:var(--ink2);cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s}
+.rb b{font:700 15px/1 var(--fb);letter-spacing:.1em}
+.rb small{font:700 10px/1 var(--fm);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.rb:active{transform:scale(.98)}
+.rb.on{background:var(--red);border-color:var(--red2);color:#fff;box-shadow:0 0 20px rgba(47,140,255,.35)}
+.rb.on small{color:rgba(255,255,255,.82)}
+.copy-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.copy-grid .btn{padding:0 12px;min-height:48px;font-size:11.5px;letter-spacing:.04em;line-height:1.15;text-align:center}
+.copy-grid .btn[disabled]{opacity:.35}
+.rnotes{padding:10px 12px;background:rgba(242,177,52,.06);border:1px solid #4d3a12;border-radius:var(--r3)}
+.rnotes.hide{display:none}
+
+/* ---- perfil ---- */
+.erow{display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--s1);border:1px solid var(--ln);border-radius:var(--r2)}
+.erow.off{opacity:.72}
+.erow b{display:block;font-size:15px;line-height:1.25}
+.erow small{display:block;margin-top:2px;color:var(--ink3);font-size:12.5px;line-height:1.35}
+.sw[disabled]{opacity:.4;pointer-events:none}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.appk{display:flex;gap:10px;align-items:center;min-height:50px;padding:8px 10px;background:var(--s1);border:1px solid var(--ln);border-radius:var(--r3);cursor:pointer}
+.appk.on{border-color:var(--red)}
+.appk input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.appk b{display:block;font-size:13.5px;line-height:1.2}
+.appk small{display:block;margin-top:2px;font:400 10px/1.3 var(--fm);color:var(--ink3);overflow-wrap:anywhere}
+@media (max-width:339px){.apps{grid-template-columns:1fr}}
+
+/* ---- identificação ---- */
+.chkl{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:var(--r2);overflow:hidden}
+.chkl li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--ln);font-size:13.5px}
+.chkl li:first-child{border-top:0}
+.chkl li .ico{color:var(--ink3)}
+.chkl li.ok .ico{color:var(--ok)}
+.chkl li.must .ico{color:var(--warn)}
+.chkl .cl{color:var(--ink2)}
+.chkl .cv{max-width:56%;text-align:right;color:var(--ink);overflow-wrap:anywhere}
+.chkl li:not(.ok) .cv{color:var(--ink3)}
+.chkl li.must .cv{color:var(--warn)}
+.hzbox{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;padding:16px;background:var(--s1);border:1px solid var(--ln);border-radius:var(--r2)}
+.hzn{font:700 76px/.9 var(--fd);color:var(--red2);text-shadow:0 0 26px rgba(99,179,255,.5)}
+.hzu{font:700 22px var(--fd);letter-spacing:.1em;color:var(--ink2)}
+.hzbox .note{flex-basis:100%;margin-top:6px}
+
+/* ---- biblioteca (Brevent) e celular liso ---- */
+.lib-f{display:flex;flex-direction:column;gap:10px}
+.lib-n{font:400 12px var(--fm);color:var(--ink3)}

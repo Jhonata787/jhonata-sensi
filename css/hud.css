@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Editor de botão de tiro
+   ========================================================================== */
+.stage-host{margin-top:4px}
+.stage{--ar:2.22;position:relative;width:100%;aspect-ratio:var(--ar);overflow:hidden;border:1px solid var(--ln2);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:
+    radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(0,0,0,.55) 100%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 12px,transparent 12px 24px),
+    linear-gradient(180deg,#141a22 0,#0b0f14 60%,#0a0d10 100%)}
+.stage.placing{cursor:crosshair}
+.stage.testing{cursor:cell}
+.stage.grid::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:10% 10%}
+.gh{position:absolute;display:grid;place-items:center;border:1px dashed rgba(255,255,255,.16);color:rgba(255,255,255,.3);pointer-events:none;overflow:hidden}
+.gh span{font:700 7.5px/1 var(--fm);letter-spacing:.1em;text-transform:uppercase;padding:2px;text-align:center}
+.gh-note{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font:700 7.5px/1 var(--fm);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.22);pointer-events:none;white-space:nowrap}
+.tz{position:absolute;border-radius:50%;pointer-events:none}
+.tz.easy{background:rgba(62,207,142,.13);border:1px dashed rgba(62,207,142,.55)}
+.tz.far{background:rgba(242,177,52,.07);border:1px dashed rgba(242,177,52,.35)}
+.hb{position:absolute;z-index:3;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;cursor:grab}
+.hb:active{cursor:grabbing}
+.hb-i{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;color:#fff;border:2px solid rgba(255,255,255,.9);background:radial-gradient(circle,rgba(229,34,43,.6),rgba(229,34,43,.26))}
+.hb-i .ico{width:46%;height:46%;stroke-width:1.8}
+.hb.sel::after{content:"";position:absolute;inset:-6px;border:2px dashed var(--red2);border-radius:50%;pointer-events:none}
+.hb-l{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);font:700 8px/1 var(--fm);letter-spacing:.1em;color:rgba(255,255,255,.6);pointer-events:none}
+.hb.hit .hb-i{background:radial-gradient(circle,rgba(62,207,142,.7),rgba(62,207,142,.3))}
+.test-hud{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:4;padding:5px 9px;border-radius:12px;background:rgba(0,0,0,.65);border:1px solid var(--ln2);font:700 10px/1.2 var(--fm);letter-spacing:.06em;color:var(--ink);white-space:nowrap;pointer-events:none;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+.nudge{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:6px;justify-content:center}
+
+/* tela cheia */
+.hud-full{position:fixed;inset:0;z-index:70;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hud-sw{position:relative;display:grid;place-items:center;width:100%;height:100%}
+.stage.big{width:min(100vw,calc(100dvh * var(--ar)));max-height:100dvh;border-radius:0;border:0}
+.hud-x{position:absolute;top:max(8px,var(--sat));right:max(8px,var(--sar));z-index:5;background:rgba(0,0,0,.7)}
+.hud-hint{position:absolute;left:50%;top:max(10px,var(--sat));transform:translateX(-50%);z-index:5;padding:5px 10px;border-radius:12px;background:rgba(0,0,0,.65);font:700 10px/1 var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);pointer-events:none}
+@media (orientation:landscape){.hud-hint{display:none}}
+.hud-pan{position:absolute;left:max(8px,var(--sal));bottom:max(8px,var(--sab));z-index:5;display:flex;flex-direction:column;gap:8px;max-width:min(300px,46vw);padding:10px;background:rgba(10,10,13,.88);border:1px solid var(--ln2);border-radius:var(--r2);max-height:calc(100dvh - 24px);overflow:auto}
+.hud-pan .seg button{min-height:36px}
+@media (orientation:portrait){.hud-pan{max-width:calc(100vw - 16px);right:8px}}

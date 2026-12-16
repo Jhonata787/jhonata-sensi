@@ -1,0 +1,27 @@
+/* ==========================================================================
+   Gerador de sensibilidade
+   ========================================================================== */
+.res{display:flex;flex-direction:column;gap:2px;padding:18px 16px}
+.res-t{font:700 28px/1 var(--fd);letter-spacing:.03em;text-transform:uppercase;margin-top:6px;overflow-wrap:anywhere}
+.stale{display:flex;align-items:center;gap:10px;margin:-4px 0 12px;padding:10px 12px;background:rgba(242,177,52,.08);border:1px solid #6b5018;border-radius:var(--r3);font-size:13px;color:var(--ink2)}
+.stale .ico{color:var(--warn)}
+.stale span{flex:1}
+.svg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sv{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px 12px 12px;background:var(--s2);border:1px solid var(--ln);border-radius:var(--r2);cursor:pointer;color:var(--ink);transition:border-color .15s,transform .12s}
+.sv:active{transform:scale(.98);border-color:var(--red)}
+.sv-l{font:700 10.5px/1 var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.sv-n{font:700 58px/.9 var(--fd);letter-spacing:.01em;color:var(--ink)}
+.sv .meter{width:100%}
+.sv:first-child{grid-column:1/-1}
+.sv:first-child .sv-n{font-size:74px}
+@media (min-width:520px){.svg-grid{grid-template-columns:repeat(3,1fr)}.sv:first-child{grid-column:auto}.sv:first-child .sv-n{font-size:58px}}
+.part{padding:7px 0;border-bottom:1px dashed var(--ln);font-size:14px;color:var(--ink2)}
+.part:last-of-type{border-bottom:0}
+.pos{color:var(--ok)}.neg{color:var(--red2)}
+.cmp{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:var(--r2);overflow:hidden}
+.cmp-h,.cmp-r{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;align-items:center;gap:6px;padding:9px 12px}
+.cmp-h{background:var(--s2);font:700 11px var(--fm);letter-spacing:.1em;color:var(--ink3);text-align:right}
+.cmp-h b:first-child,.cmp-r span{text-align:left}
+.cmp-r{border-top:1px solid var(--ln);font-size:14px}
+.cmp-r b{text-align:right;font-size:15px}
+.cmp-r span{color:var(--ink2)}

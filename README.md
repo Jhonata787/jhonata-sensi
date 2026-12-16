@@ -1,0 +1,114 @@
+# JHÔNATA SENSI
+
+App web (PWA) para Free Fire e outros jogos de tiro no celular.
+
+- Gerador de sensibilidade por modelo de aparelho (mais de 1.000 modelos), com Rankeada, X1 e todos os modos
+- Editor do botão de tiro com prévia, arrastar, teste de toque e recomendação por tamanho de tela
+- Regedit: comandos de ajuste com backup, DESATIVAR e RESET TOTAL (copiar código, Brevent, ADB)
+- Códigos Brevent, Celular liso, Full Vermelho, Otimização, Meus salvos, Histórico, Configurações
+
+Não tem servidor, conta, anúncio nem estatística. Tudo fica no armazenamento do próprio navegador.
+
+---
+
+## 1. Colocar no ar (obrigatório para instalar)
+
+O Chrome só oferece **Instalar app** quando o endereço do site é **HTTPS**. Abrir o ZIP ou o `index.html` direto no celular não instala e não funciona offline. Por isso o site precisa ficar hospedado.
+
+Descompacte o ZIP. Os arquivos devem ficar na **raiz** do site (`index.html` na primeira pasta, não dentro de outra pasta).
+
+### Opção A: Cloudflare Drop (começa sem conta)
+1. Abra https://www.cloudflare.com/drop/
+2. Arraste a pasta (ou o `.zip`) para a página.
+3. Você recebe um endereço `workers.dev`. Confira que ele começa com `https://`.
+4. Reivindique o site (claim) em até 60 minutos para ele não ser apagado.
+
+### Opção B: Netlify Drop
+1. Abra https://app.netlify.com/drop
+2. Arraste a pasta ou o `.zip`.
+3. Sem login, o endereço fica protegido por senha temporária. Entre ou crie conta grátis para reivindicar o site e ele ficar liberado.
+
+### Opção C: GitHub Pages (grátis e permanente)
+1. Crie um repositório e envie **o conteúdo** da pasta (com `index.html` na raiz do repositório).
+2. Em Settings, Pages, escolha "Deploy from a branch", branch `main`, pasta `/ (root)`.
+3. O endereço será `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+
+O app usa só caminhos relativos e funciona na raiz do domínio e em subpasta (testado nos dois).
+
+> Eu testei o app em um navegador de teste. Eu não consegui usar esses serviços de hospedagem a partir daqui, então os passos acima seguem as páginas oficiais de cada um (consultadas em 16/12/2026). Se a tela deles estiver diferente, siga a deles. Arrastar pasta costuma pedir computador; se estiver só no celular, o GitHub Pages pelo navegador é o caminho mais certo.
+
+---
+
+## 2. Instalar no Android (Chrome)
+
+1. Abra o **endereço HTTPS** do site no **Google Chrome** (não dentro do WhatsApp, Instagram ou outro app).
+2. Espere carregar por completo. A primeira abertura baixa os arquivos para o modo offline.
+3. Toque nos **3 pontinhos** do Chrome.
+4. Escolha **Instalar app** (ou **Adicionar à tela inicial** e depois **Instalar**).
+5. Abra pelo ícone na tela inicial.
+
+Se só aparecer "Adicionar à tela inicial" sem "Instalar", o Chrome criou um atalho comum. Confira o cadeado (HTTPS), saia da aba anônima e recarregue a página uma vez. No próprio app, abra **Ajustes, Como instalar no celular**.
+
+---
+
+## 3. Ícone oficial (o atual é provisório)
+
+O ícone que vem no projeto é provisório e **não é o oficial**.
+
+1. Coloque sua imagem quadrada (de preferência 1024x1024, PNG) na pasta do projeto.
+2. Rode `pip install pillow` e depois `python tools/gerar-icones.py minha-imagem.png`. Ele gera todos os tamanhos em `icons/` e o `images/logo.png`.
+3. Rode `python tools/atualizar-cache.py`.
+4. Publique de novo.
+
+Quem já instalou o app pode precisar desinstalar e instalar de novo para ver o ícone novo.
+
+---
+
+## 4. Atualizar o site
+
+Depois de mudar **qualquer** arquivo, rode `python tools/atualizar-cache.py` antes de publicar. Sem isso o celular continua usando a cópia antiga guardada para o modo offline.
+
+---
+
+## 5. Pastas
+
+```
+index.html            tela principal e abertura
+manifest.json         nome, ícones e modo de app
+service-worker.js     modo offline (lista gerada por tools/atualizar-cache.py)
+offline.html          página mostrada se algo falhar sem internet
+css/                  estilos
+js/core.js            armazenamento, roteador, componentes base
+js/data/              banco de aparelhos, perfis, biblioteca de comandos
+js/lib/               motor de sensibilidade, detecção, motor de comandos do Regedit
+js/ui/, js/tools/     telas e ferramentas
+fonts/                fontes embutidas (licenças OFL em fonts/licencas)
+icons/, images/       ícones provisórios e logo
+tools/                gerar-icones.py e atualizar-cache.py
+```
+
+---
+
+## 6. Limites (leia)
+
+**Testado:** Chromium em 320, 360 e 412 px de largura (sem rolagem lateral); as 19 telas; busca de aparelho, geração, copiar, favoritos, histórico, A/B; botão de tiro (arrastar, posicionar, testar, tela cheia); exportar e importar salvos; modo offline; checagem de instalação do próprio Chrome (sem erros). Os scripts do Regedit foram executados em um **simulador** de shell Android (`sh` e `bash`, 1.944 verificações): backup, ATIVAR, DESATIVAR (inclusive duas vezes), RESET TOTAL e comportamento sem backup.
+
+**Não testado:** em celular real, no shell do Android (mksh/toybox), em `adb` de verdade e no Brevent. Chaves de configuração podem ser ignoradas por alguns fabricantes. Os comandos marcados como "padrão do Android" não foram confirmados na documentação oficial pelo app.
+
+**Sensibilidade:** os valores são **recomendações calculadas** (modelo, RAM, taxa de atualização, tamanho de tela, estilo de jogo). Não são valores oficiais do jogo e não garantem resultado. Teste e ajuste.
+
+**Dados dos aparelhos:** as especificações são aproximadas. Aparelho que não está na lista usa estimativa por configuração manual, sempre identificada como "recomendação estimada".
+
+**Regedit:** o app gera e copia comandos. Ele **não aplica nada no celular**. Copiar não é aplicar. Cada ATIVAR guarda o valor original em `/data/local/tmp/jhsensi_backup.txt`, o DESATIVAR restaura esse valor e o RESET TOTAL desfaz só o que o app mudou. Sem backup, o DESATIVAR não altera nada e avisa. O app não mexe em arquivos do Free Fire, não desliga segurança e não promete FPS.
+
+**Brevent:** o app explica o uso e gera os comandos, mas **não foi confirmado** que a sua versão do Brevent tem campo para colar comandos. Se não tiver, use ADB pelo computador (explicado dentro do app).
+
+**Imagem de referência do Regedit:** ela foi citada no pedido, mas não chegou. A seção foi feita pela descrição.
+
+**Modo de teste dentro de outras páginas:** abrir o app dentro de outra página (iframe) não permite instalar nem usar o modo offline.
+
+---
+
+## 7. Licenças
+
+Fontes embutidas: Big Shoulders, Instrument Sans e JetBrains Mono, todas sob SIL Open Font License (textos em `fonts/licencas/`).
