@@ -40,7 +40,7 @@
       D.FIELDS.forEach(function (f) {
         var v = res.values[f.k];
         grid.appendChild(h('button', { type: 'button', class: 'sv', 'aria-label': f.l + ': ' + v + '. Toque para copiar.', onClick: function () { J.copy(String(v), f.l + ': ' + v + ' copiado'); } },
-          h('span', { class: 'sv-l' }, f.l), h('span', { class: 'sv-n' }, String(v)), h('span', { class: 'meter' }, h('i', { style: { width: v + '%' } }))));
+          h('span', { class: 'sv-l' }, f.l), h('span', { class: 'sv-n' }, String(v)), h('span', { class: 'meter' }, h('i', { style: { width: v / 2 + '%' } }))));
       });
       box.appendChild(grid);
       if (!dev || dev.estimated) box.appendChild(h('p', { class: 'note mt1' }, dev ? 'Aparelho com dados estimados: ' : 'Sem aparelho escolhido: usei um intermediário genérico. ', 'a recomendação é estimada.'));

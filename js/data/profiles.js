@@ -1,81 +1,128 @@
 /* DADOS DE CONFIGURAÇÃO — estilos, finalidades, perfis Full Vermelho e predefinições de botão de tiro.
- * Tudo aqui é "ponto de partida" calculado pelo motor (lib/engine.js). Nada é valor garantido.
+ * SENSIBILIDADE: tudo aqui é só para o FREE FIRE, na escala dele (0 a 200). Nenhuma escala de outro jogo é usada.
+ * Tudo aqui é "ponto de partida" calculado pelo motor (lib/engine.js). Nada é valor garantido nem oficial.
  * Ordem dos campos nos vetores:  [Geral, Ponto Vermelho, Mira 2x, Mira 4x, Mira AWM, Olhadinha]
  */
 (function () {
   var J = (window.JS = window.JS || {});
   J.data = J.data || {};
 
+  J.data.GAME = 'Free Fire';
+  J.data.SCALE = { min: 0, max: 200 };
+
   J.data.FIELDS = [
-    { k: 'geral', l: 'Geral', w: 1, d: 'Velocidade de giro da câmera sem mira aberta.' },
-    { k: 'redDot', l: 'Ponto Vermelho', w: 1, d: 'Miras de ponto/mira de arma sem zoom. A mais usada em curta e média distância.' },
-    { k: 'scope2x', l: 'Mira 2x', w: 0.9, d: 'Lunetas de zoom baixo.' },
-    { k: 'scope4x', l: 'Mira 4x', w: 0.8, d: 'Lunetas de zoom médio. Valores menores ajudam a manter a mira firme.' },
-    { k: 'awm', l: 'Mira AWM', w: 0.6, d: 'Mira de sniper (AWM e similares). Precisa de movimentos finos.' },
-    { k: 'look', l: 'Olhadinha', w: 1, d: 'Giro da câmera ao olhar em volta sem mudar a direção do personagem.' }
+    { k: 'geral', l: 'Geral', w: 1, d: 'Movimento da mira e da câmera sem zoom. É o campo que mais manda na puxada para subir capa.' },
+    { k: 'redDot', l: 'Ponto Vermelho', w: 1, d: 'Controle em combate próximo. Acompanha a Geral para a capa subir igual com a mira aberta.' },
+    { k: 'scope2x', l: 'Mira 2x', w: 0.9, d: 'Lunetas de zoom baixo: equilíbrio entre velocidade e precisão.' },
+    { k: 'scope4x', l: 'Mira 4x', w: 0.8, d: 'Lunetas de zoom médio: controle em distância maior, sem passar do alvo.' },
+    { k: 'awm', l: 'Mira AWM', w: 0.6, d: 'Mira de sniper (AWM e similares). Precisa de precisão e estabilidade.' },
+    { k: 'look', l: 'Olhadinha', w: 1, d: 'Giro rápido e confortável ao olhar em volta sem mudar a direção do personagem.' }
   ];
 
-  /* Ponto de partida "equilibrado" (antes de qualquer ajuste) */
-  J.data.BASE = [78, 74, 70, 64, 52, 70];
+  /* ------------------------------------------------------------------
+     MODELO DO FREE FIRE (escala 0–200)
+     Pontos de referência = faixas que jogadores costumam usar (referência de comunidade, NÃO oficial),
+     para um celular intermediário de 90 Hz. O motor desloca cada campo por aparelho e por função.
+     ------------------------------------------------------------------ */
+  J.data.ANCHOR = [166, 174, 154, 140, 104, 64];       /* ponto de partida equilibrado */
+  J.data.CAPA_BIAS = [4, 5, 2, 0, -1, 0];              /* foco fixo do app: subir capa */
+  J.data.FLOOR = [90, 95, 75, 55, 30, 10];             /* abaixo disso o campo fica sem uso prático */
+  J.data.CEIL = [198, 198, 190, 176, 150, 100];        /* teto base (antes do ajuste por aparelho) */
+  J.data.CEIL_OVERSHOOT = [28, 28, 26, 24, 20, 14];    /* quanto a instabilidade derruba o teto */
+  J.data.CEIL_TOUCH = [10, 10, 8, 6, 6, 6];            /* quanto um toque lento derruba o teto */
+  J.data.ZOOM_RATIO = [0, 0, 0.885, 0.80, 0.60, 0];    /* proporção típica em relação ao Ponto Vermelho */
+  /* peso de cada fator do aparelho em cada campo */
+  J.data.DEV_W = {
+    smooth: [1, 0.8, 0.6, 0.45, 0.25, 0.9],
+    touch: [1, 0.6, 0.3, 0, -0.4, 0.8],
+    dens: [1, 0.9, 0.7, 0.5, 0.3, 0.8],
+    instab: [1, 1, 0.9, 0.8, 0.7, 0.5]
+  };
+  /* tendência de uso por marca (referência de comunidade, já reduzida pela metade) */
+  J.data.BRAND_TREND = {
+    apple: [3.5, 1, 0, -2, -1, -3.5],
+    samsung: [0, 0, 0, 0.5, 1.5, 1.5],
+    xiaomi: [2.3, 2.3, 2.5, 3, -1, 1.5],
+    motorola: [-5, -3, -2.5, -2, 1.5, 1.5],
+    realme: [0, 0, 0, 0.5, -1, -1]
+  };
+  J.data.BRAND_LABEL = { apple: 'iPhone', samsung: 'Samsung', xiaomi: 'Xiaomi / Redmi / POCO', motorola: 'Motorola', realme: 'Realme / Tecno / Infinix' };
+  J.data.GAMING_RX = /rog phone|\brog\b|red ?magic|nubia|iqoo|black ?shark|legion/;
+
+  /* ordem real das etapas do cálculo (a tela de processamento mostra estas mesmas etapas) */
+  J.data.STEPS = [
+    { id: 'identify', w: 8, phrase: 'Identificando seu aparelho...' },
+    { id: 'touch', w: 10, phrase: 'Analisando a resposta ao toque...' },
+    { id: 'perf', w: 12, phrase: 'Estudando o desempenho do dispositivo...' },
+    { id: 'geral', w: 14, phrase: 'Calculando a sensibilidade Geral do Free Fire...' },
+    { id: 'redDot', w: 12, phrase: 'Ajustando o Ponto Vermelho...' },
+    { id: 'scopes', w: 16, phrase: 'Otimizando as configurações das miras...' },
+    { id: 'balance', w: 10, phrase: 'Equilibrando velocidade e precisão...' },
+    { id: 'capa', w: 10, phrase: 'Preparando sua sensibilidade para subir capa...' },
+    { id: 'final', w: 8, phrase: 'Finalizando sua configuração personalizada para Free Fire...' }
+  ];
 
   J.data.STYLES = {
-    muito: { label: 'Muito rápida', short: 'Muito rápida', desc: 'Câmera gira bastante com pouco arrasto. Exige controle fino.', off: [16, 16, 15, 14, 12, 14] },
-    rapida: { label: 'Rápida', short: 'Rápida', desc: 'Giro ágil, ainda controlável para a maioria.', off: [9, 9, 8, 7, 6, 7] },
+    muito: { label: 'Muito rápida', short: 'Muito rápida', desc: 'Câmera gira bastante com pouco arrasto. Exige controle fino.', off: [14, 13, 13, 12, 10, 14] },
+    rapida: { label: 'Rápida', short: 'Rápida', desc: 'Giro ágil, ainda controlável para a maioria.', off: [8, 7, 7, 6, 5, 8] },
     equil: { label: 'Equilibrada', short: 'Equilibrada', desc: 'Meio-termo entre velocidade e firmeza. Bom para começar.', off: [0, 0, 0, 0, 0, 0] },
-    precisa: { label: 'Precisa', short: 'Precisa', desc: 'Giro mais curto, favorece mira estável e movimentos pequenos.', off: [-14, -14, -13, -12, -10, -12] },
+    precisa: { label: 'Precisa', short: 'Precisa', desc: 'Giro mais curto, favorece mira estável e movimentos pequenos.', off: [-16, -15, -14, -12, -10, -14] },
     custom: { label: 'Personalizada', short: 'Personalizada', desc: 'Você escolhe o nível de velocidade de 1 a 10.', off: null }
   };
   /* âncoras do nível "Personalizada" (1 a 10) */
   J.data.CUSTOM_ANCHORS = [[1, 'precisa'], [5, 'equil'], [7.5, 'rapida'], [10, 'muito']];
 
   J.data.PLAYERS = {
-    rush: { label: 'Agressivo / rush', desc: 'Entra rápido nos combates.', off: [4, 5, 3, 1, 0, 3] },
+    rush: { label: 'Agressivo / rush', desc: 'Entra rápido nos combates.', off: [4, 5, 3, 1, 0, 4] },
     equil: { label: 'Equilibrado', desc: 'Alterna entre entrar e esperar.', off: [0, 0, 0, 0, 0, 0] },
-    cauto: { label: 'Cauteloso', desc: 'Prefere posição e tiros calculados.', off: [-3, -3, -1, 0, 1, -2] },
-    longa: { label: 'Longa distância', desc: 'Usa mais 4x e AWM.', off: [-4, -5, 0, 4, 6, -3] }
+    cauto: { label: 'Cauteloso', desc: 'Prefere posição e tiros calculados.', off: [-4, -4, -2, 0, 2, -3] },
+    longa: { label: 'Longa distância', desc: 'Usa mais 4x e AWM.', off: [-6, -7, 0, 6, 9, -4] }
   };
 
+  /* gap = quanto o Ponto Vermelho costuma ficar acima da Geral nessa finalidade */
   J.data.PURPOSES = {
     ranked: {
       label: 'Rankeada', icon: 'rank', desc: 'Partidas ranqueadas de Battle Royale',
       items: {
-        capa: { label: 'Subir capa', desc: 'Prioriza o arrasto vertical rápido do ponto vermelho até a cabeça.', off: [4, 6, 3, 1, -1, 0] },
-        mov: { label: 'Movimentação rápida', desc: 'Giro ágil e olhadinha solta para conferir os flancos.', off: [6, 2, 1, 0, -1, 7] },
-        curta: { label: 'Curta distância', desc: 'Foco em combate próximo: ponto vermelho mais solto, miras de zoom mais contidas.', off: [3, 6, 2, -4, -7, 2] },
-        equil: { label: 'Equilibrada', desc: 'Sem inclinação: serve para todo tipo de combate.', off: [0, 0, 0, 0, 0, 0] },
-        agress: { label: 'Jogador agressivo', desc: 'Entradas rápidas e trocação de tiro intensa.', off: [8, 8, 4, 2, 0, 4] }
+        capa: { label: 'Subir capa', desc: 'Prioriza o arrasto vertical rápido do ponto vermelho até a cabeça.', off: [6, 7, 3, 1, -2, 0], gap: 8 },
+        mov: { label: 'Movimentação rápida', desc: 'Giro ágil e olhadinha solta para conferir os flancos.', off: [8, 3, 2, 0, -2, 9], gap: 5 },
+        curta: { label: 'Curta distância', desc: 'Foco em combate próximo: ponto vermelho mais solto, miras de zoom mais contidas.', off: [4, 8, 3, -5, -9, 3], gap: 10 },
+        equil: { label: 'Equilibrada', desc: 'Sem inclinação: serve para todo tipo de combate.', off: [0, 0, 0, 0, 0, 0], gap: 7 },
+        agress: { label: 'Jogador agressivo', desc: 'Entradas rápidas e trocação de tiro intensa.', off: [10, 9, 5, 2, 0, 5], gap: 8 }
       }
     },
     x1: {
       label: 'X1', icon: 'duel', desc: 'Duelos um contra um',
       items: {
-        puxada: { label: 'Puxadas rápidas', desc: 'Prioriza subir a mira rápido no ponto vermelho.', off: [5, 8, 3, 0, -3, 2] },
-        capa: { label: 'Capa no X1', desc: 'Ponto vermelho e 2x mais soltos para corrigir a altura da mira em duelo.', off: [3, 7, 4, 1, -2, 1] },
-        mov: { label: 'Movimentação', desc: 'Giro e olhadinha ágeis para acompanhar o adversário.', off: [6, 2, 1, 0, -2, 7] },
-        prec: { label: 'Precisão', desc: 'Valores mais contidos para corrigir a mira com calma.', off: [-5, -4, -3, -2, -3, -4] },
-        proximo: { label: 'Combates próximos', desc: 'Foco em curtíssima distância.', off: [4, 6, 2, -5, -8, 2] }
+        puxada: { label: 'Puxadas rápidas', desc: 'Prioriza subir a mira rápido no ponto vermelho.', off: [7, 10, 4, 0, -4, 3], gap: 9 },
+        capa: { label: 'Capa no X1', desc: 'Ponto vermelho e 2x mais soltos para corrigir a altura da mira em duelo.', off: [5, 9, 5, 1, -3, 1], gap: 9 },
+        mov: { label: 'Movimentação', desc: 'Giro e olhadinha ágeis para acompanhar o adversário.', off: [8, 3, 2, 0, -3, 9], gap: 5 },
+        prec: { label: 'Precisão', desc: 'Valores mais contidos para corrigir a mira com calma.', off: [-7, -5, -4, -3, -4, -5], gap: 4 },
+        proximo: { label: 'Combates próximos', desc: 'Foco em curtíssima distância.', off: [5, 8, 3, -6, -10, 3], gap: 10 }
       }
     },
     all: {
       label: 'Todos os modos', icon: 'modes', desc: 'Um ponto de partida para cada modo',
       items: {
-        br: { label: 'Battle Royale', desc: 'Mais zoom e distâncias maiores: 4x e AWM um pouco mais soltos.', off: [-2, 0, 2, 3, 3, 0] },
-        cs: { label: 'Contra Squad', desc: 'Combates curtos e rápidos: ponto vermelho solto, zoom contido.', off: [4, 5, 2, -4, -6, 3] },
-        rank: { label: 'Ranqueada', desc: 'Pequena inclinação para rapidez de decisão.', off: [2, 2, 1, 0, 0, 1] },
-        casual: { label: 'Casual', desc: 'Valores mais folgados e confortáveis.', off: [-4, -4, -3, -2, -2, -3] },
-        x1: { label: 'X1', desc: 'Duelo: ponto vermelho mais solto.', off: [4, 5, 3, 0, -2, 2] },
-        custom: { label: 'Personalizado', desc: 'Sem inclinação de modo: vale o que você escolher em velocidade.', off: [0, 0, 0, 0, 0, 0] }
+        br: { label: 'Battle Royale', desc: 'Mais zoom e distâncias maiores: 4x e AWM um pouco mais soltos.', off: [-2, 1, 3, 4, 4, 0], gap: 6 },
+        cs: { label: 'Contra Squad', desc: 'Combates curtos e rápidos: ponto vermelho solto, zoom contido.', off: [5, 6, 3, -5, -8, 4], gap: 9 },
+        rank: { label: 'Ranqueada', desc: 'Pequena inclinação para rapidez de decisão.', off: [3, 3, 2, 0, 0, 2], gap: 7 },
+        casual: { label: 'Casual', desc: 'Valores mais folgados e confortáveis.', off: [-6, -5, -4, -3, -3, -4], gap: 4 },
+        x1: { label: 'X1', desc: 'Duelo: ponto vermelho mais solto.', off: [5, 7, 4, 0, -3, 3], gap: 9 },
+        custom: { label: 'Personalizado', desc: 'Sem inclinação de modo: vale o que você escolher em velocidade.', off: [0, 0, 0, 0, 0, 0], gap: 6 }
       }
     }
   };
 
-  /* Variações determinísticas para "gerar outra configuração" */
+  /* Variações calculadas para "gerar outra configuração". Valores em "passos" (1 passo = 2 a 4 pontos,
+     o tamanho depende da estabilidade do aparelho: celular instável varia menos). */
   J.data.VARIANTS = [
     { name: 'Base recomendada', desc: 'O ponto de partida calculado.', off: [0, 0, 0, 0, 0, 0] },
-    { name: 'Mais firme', desc: 'Tudo um pouco mais baixo, para ganhar controle.', off: [-5, -5, -5, -5, -4, -5] },
-    { name: 'Mais solta', desc: 'Tudo um pouco mais alto, para ganhar velocidade.', off: [5, 5, 5, 5, 4, 5] },
-    { name: 'Geral alta, miras contidas', desc: 'Gira rápido sem mira e fica firme ao usar zoom.', off: [6, 3, -1, -4, -4, 3] },
-    { name: 'Geral contida, miras soltas', desc: 'Gira com calma sem mira e acompanha melhor com zoom.', off: [-5, 2, 5, 5, 4, -2] }
+    { name: 'Mais firme', desc: 'Tudo um pouco mais baixo, para ganhar controle.', off: [-2, -2, -2, -2, -1.5, -2] },
+    { name: 'Mais solta', desc: 'Tudo um pouco mais alto, para ganhar velocidade.', off: [2, 2, 2, 2, 1.5, 2] },
+    { name: 'Geral alta, miras contidas', desc: 'Gira rápido sem mira e fica firme ao usar zoom.', off: [3, 1.5, -0.5, -2, -2, 1.5] },
+    { name: 'Geral contida, miras soltas', desc: 'Gira com calma sem mira e acompanha melhor com zoom.', off: [-2.5, 1, 2.5, 2.5, 2, -1] },
+    { name: 'Capa reforçada', desc: 'Geral e Ponto Vermelho um pouco mais soltos para a capa subir mais fácil, com as miras de zoom no mesmo lugar.', off: [2, 3, 1, 0, -1, 0] }
   ];
 
   J.data.TIER_LABELS = ['', 'Básico', 'Intermediário baixo', 'Intermediário', 'Intermediário alto', 'Topo de linha'];

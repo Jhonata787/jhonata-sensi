@@ -2,7 +2,7 @@
 
 App web (PWA) para Free Fire e outros jogos de tiro no celular.
 
-- Gerador de sensibilidade por modelo de aparelho (mais de 1.000 modelos), com Rankeada, X1 e todos os modos
+- Gerador de sensibilidade **só para Free Fire**, na escala **0 a 200**, calculado por modelo de aparelho (mais de 1.000 modelos), com Rankeada, X1 e todos os modos, e tela de processamento própria
 - Editor do botão de tiro com prévia, arrastar, teste de toque e recomendação por tamanho de tela
 - Regedit: comandos de ajuste com backup, DESATIVAR e RESET TOTAL (copiar código, Brevent, ADB)
 - Códigos Brevent, Celular liso, Full Vermelho, Otimização, Meus salvos, Histórico, Configurações
@@ -80,7 +80,7 @@ offline.html          página mostrada se algo falhar sem internet
 css/                  estilos
 js/core.js            armazenamento, roteador, componentes base
 js/data/              banco de aparelhos, perfis, biblioteca de comandos
-js/lib/               motor de sensibilidade, detecção, motor de comandos do Regedit
+js/lib/               motor de sensibilidade, tela de processamento, detecção, motor de comandos do Regedit
 js/ui/, js/tools/     telas e ferramentas
 fonts/                fontes embutidas (licenças OFL em fonts/licencas)
 icons/, images/       ícones provisórios e logo
@@ -95,7 +95,9 @@ tools/                gerar-icones.py e atualizar-cache.py
 
 **Não testado:** em celular real, no shell do Android (mksh/toybox), em `adb` de verdade e no Brevent. Chaves de configuração podem ser ignoradas por alguns fabricantes. Os comandos marcados como "padrão do Android" não foram confirmados na documentação oficial pelo app.
 
-**Sensibilidade:** os valores são **recomendações calculadas** (modelo, RAM, taxa de atualização, tamanho de tela, estilo de jogo). Não são valores oficiais do jogo e não garantem resultado. Teste e ajuste.
+**Sensibilidade:** o gerador é **exclusivo para o Free Fire** e usa a escala do próprio jogo, de 0 a 200. Cada campo (Geral, Ponto Vermelho, Mira 2x, Mira 4x, Mira AWM e Olhadinha) tem a sua própria conta, com foco em subir capa sem passar da cabeça. A conta considera marca, taxa de atualização, tamanho de tela, RAM, desempenho (classe do aparelho), resposta ao toque, resolução e estabilidade esperada na partida. Tudo que o app não sabe (chip exato, resolução, toque) é **estimado**, e a tela do resultado mostra o que veio da base, o que você informou e o que foi estimado. As faixas de referência vêm de valores que a comunidade costuma usar, não de uma fonte oficial.
+Os valores são **recomendações calculadas**: não são oficiais do jogo e não garantem resultado. Teste e ajuste de 3 em 3 pontos.
+A tela de processamento mostra as 9 etapas reais do cálculo. A conta em si termina em milissegundos; a tela segura cada etapa por uma fração de segundo só para dar para ler (cerca de 4 s no total) e tem o botão "Mostrar resultado" para pular, com o mesmo resultado. Itens salvos antes desta versão ficam marcados como "escala antiga (até 100)".
 
 **Dados dos aparelhos:** as especificações são aproximadas. Aparelho que não está na lista usa estimativa por configuração manual, sempre identificada como "recomendação estimada".
 

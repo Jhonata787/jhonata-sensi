@@ -7,7 +7,7 @@
 
   function purposeKeys(mode) { return Object.keys(D.PURPOSES[mode].items); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function fmtDelta(n) { return (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n); }
+  function fmtDelta(n) { return (n > 0 ? '+' : n < 0 ? '−' : '±') + String(Math.abs(n)).replace('.', ','); }
 
   J.router.add('sensi', {
     title: 'Sensibilidade', parent: 'menu', tab: 'menu',
@@ -31,7 +31,7 @@
 
       /* ------------------------------------------------ cabeçalho */
       J.append(page, U.head('Gerador de sensibilidade', ['Para ', h('em', null, TITLE[mode])],
-        D.PURPOSES[mode].desc + '. Um ponto de partida calculado para o seu celular e o seu jeito de jogar. Você testa e ajusta.'));
+        D.PURPOSES[mode].desc + '. Sensibilidade só para o Free Fire, na escala de 0 a 200, calculada para o seu celular e para subir capa. Você testa e ajusta.'));
       page.appendChild(h('div', { class: 'mt2' }, U.seg([{ v: 'ranked', l: 'Rankeada' }, { v: 'x1', l: 'X1' }, { v: 'all', l: 'Todos' }], mode, function (v) { J.router.go('sensi?modo=' + v); })));
 
       /* ------------------------------------------------ 01 aparelho */
@@ -55,20 +55,36 @@
       }
       drawOpts();
 
-      var go = U.btn('Gerar minha sensibilidade', { icon: 'crosshair', block: true, cls: 'mt3', onClick: function () { generate(0, true); } });
+      var busy = false;
+      var go = U.btn('Gerar minha sensibilidade', { icon: 'crosshair', block: true, cls: 'mt3', onClick: function () { generate(0, true, !!res && !stale); } });
       page.appendChild(go);
       var out = h('div', { class: 'mt3', 'aria-live': 'polite' }); page.appendChild(out);
 
       /* ------------------------------------------------ geração */
       function markStale() { if (res && !stale) { stale = true; paint(); } }
-      function generate(v, log) {
+      /* roda o cálculo em etapas (E.start) mostrando a tela de processamento; quick = versão curta */
+      function generate(v, log, quick) {
+        if (busy) return;
         if (!device) { device = E.defaultState(); usedGeneric = true; }
         variant = v; stale = false; B = null; bVariant = (v + 1) % D.VARIANTS.length;
-        res = E.generateSensi(input(v)); vals = clone(res.values);
-        persist();
-        if (log) logHistory();
-        paint();
-        var t = out.querySelector('.res'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: J.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+        var job = E.start(input(v));
+        function show(skipProc) {
+          if (!page.isConnected) return;
+          res = job.result(); vals = clone(res.values);
+          persist();
+          if (log) logHistory();
+          paint(true);
+          var t = out.querySelector('.res'); if (t) { if (t.scrollIntoView) t.scrollIntoView({ behavior: J.reducedMotion() ? 'auto' : 'smooth', block: 'start' }); }
+        }
+        busy = true; go.disabled = true;
+        var play = null;
+        try { play = J.proc.play(job, { quick: quick, deviceName: device.name }); } catch (e) { console.error(e); }
+        if (!play) { busy = false; go.disabled = false; show(); return; }
+        play.then(function (r) {
+          busy = false; go.disabled = false;
+          if (r && r.cancelled) return;
+          show();
+        }, function (e) { console.error(e); busy = false; go.disabled = false; show(); });
       }
       function itemFor(values, res0, tag) {
         var dev = device || E.defaultState();
@@ -81,7 +97,7 @@
       /* ------------------------------------------------ resultado */
       function numCell(f, v, cmpV) {
         var cell = h('button', { type: 'button', class: 'sv', 'aria-label': f.l + ': ' + v + '. Toque para copiar.', onClick: function () { J.copy(String(v), f.l + ': ' + v + ' copiado'); } },
-          h('span', { class: 'sv-l' }, f.l), h('span', { class: 'sv-n' }, String(v)), h('span', { class: 'meter' }, h('i', { style: { width: Math.max(0, Math.min(100, v)) + '%' } })));
+          h('span', { class: 'sv-l' }, f.l), h('span', { class: 'sv-n' }, String(v)), h('span', { class: 'meter' }, h('i', { style: { width: Math.max(0, Math.min(200, v)) / 2 + '%' } })));
         return cell;
       }
       function ordering(v) {
@@ -92,19 +108,19 @@
         return bad;
       }
 
-      function paint() {
+      function paint(enter) {
         J.empty(out);
         if (!res) return;
         var dev = device || E.defaultState(), m = res.meta;
-        var box = h('section', { class: 'res panel brk' });
+        var box = h('section', { class: 'res panel brk' + (enter ? ' enter' : ''), tabindex: '-1' });
         out.appendChild(box);
         if (stale) box.appendChild(h('div', { class: 'stale' }, J.icon('warn', 's'), h('span', null, 'Você mudou as opções. Estes valores são da configuração anterior.'),
-          h('button', { type: 'button', class: 'ghost sm', onClick: function () { generate(variant, true); } }, 'Atualizar')));
+          h('button', { type: 'button', class: 'ghost sm', onClick: function () { generate(variant, true, true); } }, 'Atualizar')));
         box.appendChild(h('div', { class: 'row between' },
           h('div', { class: 'grow' }, h('div', { class: 'kicker' }, h('b', null, '■ '), 'Sua sensibilidade'), h('h3', { class: 'res-t' }, m.device)),
           U.star(curItem).el));
         var badges = h('div', { class: 'dp-specs mt1' },
-          h('span', { class: 'badge red' }, m.modeLabel), h('span', { class: 'badge' }, m.purposeLabel), h('span', { class: 'badge' }, m.styleLabel),
+          h('span', { class: 'badge red' }, 'Free Fire · 0–200'), h('span', { class: 'badge' }, m.modeLabel), h('span', { class: 'badge' }, m.purposeLabel), h('span', { class: 'badge' }, m.styleLabel),
           h('span', { class: 'badge' }, m.hz + ' Hz'), m.ram ? h('span', { class: 'badge' }, m.ram + ' GB') : null,
           (dev.estimated || usedGeneric) ? h('span', { class: 'badge warn' }, 'Recomendação estimada') : h('span', { class: 'badge ok' }, 'Modelo da base'));
         box.appendChild(badges);
@@ -117,10 +133,19 @@
         var warn = ordering(vals);
         if (warn.length) box.appendChild(h('p', { class: 'note mt1' }, J.icon('warn', 's'), ' Costuma-se usar valores iguais ou menores a cada zoom: ' + warn.join('; ') + '.'));
         box.appendChild(h('p', { class: 'note dim mt1' }, 'Toque em um número para copiar só ele.'));
+        if (res.capa) {
+          var cp = res.capa;
+          box.appendChild(h('div', { class: 'kicker mt2' }, h('b', null, '■ '), 'Leitura para subir capa'));
+          box.appendChild(h('div', { class: 'capa-r mt1' },
+            h('div', null, h('small', null, 'Puxada'), h('b', null, cp.pull)),
+            h('div', null, h('small', null, 'Controle'), h('b', null, cp.control)),
+            h('div', null, h('small', null, 'Margem'), h('b', null, cp.margin))));
+          box.appendChild(h('p', { class: 'note dim mt1' }, 'Leitura estimada pelo modelo do app, não medida no seu celular. ' + (cp.margin === 'curta' ? 'A margem é curta: se a mira passar da cabeça, abaixe Geral e Ponto Vermelho de 3 em 3.' : 'Se a mira ficar curta, suba Geral e Ponto Vermelho de 3 em 3.')));
+        }
 
         box.appendChild(h('div', { class: 'row wrap mt2' },
           U.copyBtn('Copiar tudo', function () { return E.sensiText(res, vals); }, { msg: 'Sensibilidade copiada', cls: 'grow' }),
-          U.btn('Gerar outra', { kind: 'ghost', icon: 'refresh', onClick: function () { generate((variant + 1) % D.VARIANTS.length, true); }, title: 'Gerar outra configuração' })));
+          U.btn('Gerar outra', { kind: 'ghost', icon: 'refresh', onClick: function () { generate((variant + 1) % D.VARIANTS.length, true, true); }, title: 'Gerar outra configuração' })));
         box.appendChild(h('p', { class: 'note dim mt1' }, 'Em "Gerar outra" você ganha uma variação calculada (mais firme, mais solta etc.), sempre a mesma para as mesmas escolhas.'));
 
         box.appendChild(U.fold('Como chegamos nesses valores', explain(res), false));
@@ -136,17 +161,23 @@
         out.appendChild(U.sec('05', 'Como testar'));
         out.appendChild(h('ol', { class: 'steps' },
           h('li', null, h('b', null, 'Treino de 5 minutos '), 'com os valores acima, sem mudar nada.'),
-          h('li', null, 'Se a mira ', h('b', null, 'passa do alvo'), ', abaixe o campo correspondente de 2 em 2 pontos. Se ', h('b', null, 'fica curta'), ', suba de 2 em 2.'),
+          h('li', null, 'Se a mira ', h('b', null, 'passa do alvo'), ', abaixe o campo correspondente de 3 em 3 pontos. Se ', h('b', null, 'fica curta'), ', suba de 3 em 3.'),
           h('li', null, 'Mude ', h('b', null, 'um campo por vez'), ' e repita o teste.'),
           h('li', null, 'Quando ficar bom, ', h('b', null, 'salve'), ' (estrela) e use por algumas partidas antes de julgar.')));
       }
 
       function explain(r) {
         var list = h('div', { class: 'stack tight' });
+        list.appendChild(h('p', { class: 'note' }, 'Cada campo tem a sua própria conta. Abaixo, a conta da ', h('b', null, 'Geral'), ' passo a passo (pontos na escala 0–200).'));
         r.parts.forEach(function (p) {
           list.appendChild(h('div', { class: 'row between part' }, h('span', null, p.label), h('b', { class: 'mono' + (p.base ? '' : (p.v > 0 ? ' pos' : p.v < 0 ? ' neg' : '')) }, p.base ? String(p.v) : fmtDelta(p.v))));
         });
-        list.appendChild(h('p', { class: 'note dim' }, 'Os números mostram o efeito no campo "Geral". Os outros campos seguem a mesma lógica, com pesos próprios (miras de zoom variam menos com o aparelho). Valores limitados entre 20 e 100.' + (r.clamped ? ' Algum campo bateu no limite.' : '')));
+        list.appendChild(h('div', { class: 'kicker mt2' }, h('b', null, '■ '), 'Cada campo'));
+        D.FIELDS.forEach(function (f) { list.appendChild(h('div', { class: 'fnote' }, h('b', null, f.l + ' · ' + r.values[f.k]), r.notes[f.k])); });
+        list.appendChild(h('div', { class: 'kicker mt2' }, h('b', null, '■ '), 'Dados do aparelho usados'));
+        var SRC = { base: 'da base do app', user: 'informado por você', est: 'estimado', unk: 'não informado' };
+        r.profile.data.forEach(function (d) { list.appendChild(h('div', { class: 'dsrc' }, h('span', null, d.l + ': ' + d.v), h('em', { class: d.src }, SRC[d.src]))); });
+        list.appendChild(h('p', { class: 'note dim' }, 'Valores estimados são aproximações do app (não são especificações do fabricante). Resultado entre 0 e 200, a escala do Free Fire.' + (r.clamped ? ' Algum campo foi segurado pelo teto de segurança do aparelho.' : '')));
         return list;
       }
 
@@ -157,11 +188,11 @@
         box.appendChild(big);
         var sliders = {};
         D.FIELDS.forEach(function (f) {
-          var r = U.range({ label: f.l, min: 20, max: 100, value: vals[f.k], onInput: function (v) { vals[f.k] = v; refreshTop(); } });
+          var r = U.range({ label: f.l, min: 0, max: 200, value: vals[f.k], onInput: function (v) { vals[f.k] = v; refreshTop(); } });
           sliders[f.k] = r; box.appendChild(r.el);
         });
         function syncAll() { D.FIELDS.forEach(function (f) { sliders[f.k].set(vals[f.k]); }); refreshTop(); }
-        function shiftAll(d) { D.FIELDS.forEach(function (f) { vals[f.k] = J.clamp(vals[f.k] + d, 20, 100); }); syncAll(); }
+        function shiftAll(d) { D.FIELDS.forEach(function (f) { vals[f.k] = J.clamp(vals[f.k] + d, 0, 200); }); syncAll(); }
         box.appendChild(h('div', { class: 'row wrap' },
           U.btn('Tudo −3', { kind: 'ghost', sm: true, icon: 'minus', onClick: function () { shiftAll(-3); } }),
           U.btn('Tudo +3', { kind: 'ghost', sm: true, icon: 'plus', onClick: function () { shiftAll(3); } }),
@@ -175,7 +206,7 @@
         D.FIELDS.forEach(function (f, i) {
           if (!cells[i]) return;
           cells[i].querySelector('.sv-n').textContent = String(vals[f.k]);
-          cells[i].querySelector('.meter i').style.width = vals[f.k] + '%';
+          cells[i].querySelector('.meter i').style.width = vals[f.k] / 2 + '%';
           cells[i].setAttribute('aria-label', f.l + ': ' + vals[f.k] + '. Toque para copiar.');
           cells[i].onclick = function () { J.copy(String(vals[f.k]), f.l + ': ' + vals[f.k] + ' copiado'); };
         });

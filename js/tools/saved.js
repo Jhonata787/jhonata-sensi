@@ -10,6 +10,7 @@
     if (rec.type === 'sensi' && d.values) {
       var g = h('div', { class: 'rec-v' });
       D.FIELDS.forEach(function (f) { g.appendChild(h('div', null, h('small', null, f.l), h('b', null, String(d.values[f.k])))); });
+      if (!(d.meta && d.meta.scale)) return h('div', null, g, h('p', { class: 'note mt1' }, J.icon('warn', 's'), ' Salvo na escala antiga (até 100). Gere de novo para a escala 0–200 do Free Fire.'));
       return g;
     }
     if (rec.type === 'fullred' && d.values) {
@@ -35,7 +36,7 @@
     function copy(label, text, msg) { row.appendChild(U.copyBtn(label, function () { return text; }, { kind: 'ghost', sm: true, msg: msg || 'Copiado' })); }
     if (rec.type === 'sensi' && d.values) {
       var meta = d.meta || {}, variantName = (D.VARIANTS[(d.input && d.input.variant) || 0] || D.VARIANTS[0]).name;
-      copy('Copiar', E.sensiText({ meta: { device: meta.device || rec.title, hz: meta.hz || 0, ram: meta.ram || 0, modeLabel: meta.modeLabel || '', purposeLabel: meta.purposeLabel || '', styleLabel: meta.styleLabel || '' }, variantName: variantName }, d.values), 'Sensibilidade copiada');
+      copy('Copiar', E.sensiText({ meta: { device: meta.device || rec.title, hz: meta.hz || 0, ram: meta.ram || 0, modeLabel: meta.modeLabel || '', purposeLabel: meta.purposeLabel || '', styleLabel: meta.styleLabel || '', scale: meta.scale || 0 }, variantName: variantName }, d.values), 'Sensibilidade copiada');
       row.appendChild(U.link('#/sensi?modo=' + ((meta && meta.mode) || 'ranked'), 'Abrir gerador'));
     } else if (rec.type === 'fullred') {
       copy('Copiar', d.text || '', 'Perfil copiado'); row.appendChild(U.link('#/fullred?p=' + (d.p || 'rank'), 'Abrir perfil'));

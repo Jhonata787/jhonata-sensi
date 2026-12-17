@@ -131,7 +131,16 @@
     return clamp(t, 1, 5);
   };
 
-  /* ------------------------------------------------------------ sensibilidade */
+  /* ------------------------------------------------------------ sensibilidade
+   * SÓ PARA O FREE FIRE · escala 0–200 (a escala do próprio jogo).
+   * O cálculo roda em etapas (D.STEPS). Cada etapa faz uma parte real da conta e a tela de
+   * processamento mostra exatamente essas etapas, na ordem em que acontecem.
+   * Cada campo (Geral, Ponto Vermelho, 2x, 4x, AWM, Olhadinha) tem lógica própria — não é uma
+   * tabela fixa deslocada. Tudo é determinístico e explicável. Nada aqui é valor oficial.
+   */
+  var SMIN = D.SCALE.min, SMAX = D.SCALE.max;
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function pt(x) { return String(r1(x)).replace('.', ','); }
   function styleOffsets(style, level) {
     if (style !== 'custom') return D.STYLES[style].off;
     var A = D.CUSTOM_ANCHORS, L = clamp(+level || 5, 1, 10);
@@ -151,16 +160,67 @@
     }
     return pts[pts.length - 1][1];
   }
-  E.deviceAdjust = function (st) {
-    var t = E.effectiveTier(st);
-    var tierAdj = [0, 5, 3, 0, -2, -3][t];
-    var hzAdj = interp([[60, 3], [90, 0], [120, -2], [144, -3], [165, -4], [240, -5]], st.hz || 60);
-    var sizeAdj = clamp((6.4 - (st.inch || 6.4)) * 4, -5, 5);
-    return { tier: t, tierAdj: tierAdj, hzAdj: hzAdj, sizeAdj: sizeAdj, total: clamp(tierAdj + hzAdj + sizeAdj, -9, 9) };
+
+  /* 1) identificação: o que sabemos do aparelho e de onde veio cada dado */
+  function brandOf(n) {
+    if (/apple|iphone/.test(n)) return 'apple';
+    if (/samsung|galaxy/.test(n)) return 'samsung';
+    if (/xiaomi|redmi|poco/.test(n)) return 'xiaomi';
+    if (/motorola|\bmoto\b/.test(n)) return 'motorola';
+    if (/realme|tecno|infinix|itel/.test(n)) return 'realme';
+    return '';
+  }
+  E.identify = function (st) {
+    st = st || E.defaultState();
+    var n = J.norm((st.brand || '') + ' ' + (st.name || ''));
+    var src = st.source === 'generic' ? 'est' : st.source === 'manual' ? 'user' : 'base';
+    var tier = E.effectiveTier(st), hz = st.hz || 60, inch = st.inch || 6.5, ram = st.ram || 0;
+    return {
+      name: st.name, source: st.source, tier: tier, hz: hz, inch: inch, ram: ram, brand: brandOf(n), gaming: D.GAMING_RX.test(n), tablet: inch >= 7.8,
+      data: [
+        { l: 'Taxa de atualização', v: hz + ' Hz', src: src },
+        { l: 'Tamanho da tela', v: String(inch).replace('.', ',') + ' pol', src: src },
+        { l: 'Memória RAM', v: ram ? ram + ' GB' : 'não informada', src: ram ? src : 'unk' },
+        { l: 'Desempenho do processador', v: 'nível ' + tier + ' de 5 (classe, não o chip exato)', src: src === 'user' ? 'user' : 'est' },
+        { l: 'Resolução da tela', v: 'estimada pelo nível e pelo tamanho', src: 'est' },
+        { l: 'Resposta ao toque', v: 'estimada pela tela e pelo nível', src: 'est' }
+      ]
+    };
+  };
+  /* 2) resposta ao toque e densidade da tela (estimadas) */
+  E.touchProfile = function (id) {
+    var touch = clamp(0.28 + 0.07 * id.tier + interp([[60, 0], [90, 0.1], [120, 0.2], [144, 0.25], [165, 0.28], [240, 0.32]], id.hz) + (id.gaming ? 0.08 : 0) + (id.brand === 'apple' ? 0.06 : 0), 0.2, 0.98);
+    var shortPx = id.tablet ? 1200 : id.brand === 'apple' ? 1170 : id.tier <= 2 ? 720 : id.tier === 3 ? (id.hz <= 60 ? 720 : 1080) : id.tier === 4 ? 1080 : 1200;
+    var ppi = shortPx * Math.sqrt(1 + Math.pow(id.tablet ? 1.6 : 2.17, 2)) / id.inch;
+    return { touch: touch, shortPx: shortPx, ppi: ppi };
+  };
+  /* 3) desempenho e estabilidade esperada na partida */
+  E.perfProfile = function (id) {
+    var perf = clamp([0, 14, 32, 52, 72, 90][id.tier] + (id.ram >= 12 ? 7 : id.ram >= 8 ? 4 : id.ram >= 6 ? 2 : 0) + (id.gaming ? 4 : 0), 5, 98);
+    var fps = Math.min(id.hz, [0, 40, 60, 60, 90, 120][id.tier]);
+    var mismatch = clamp(1 - fps / id.hz, 0, 1);
+    var stab = clamp(0.28 + perf * 0.0065 - 0.12 * mismatch + (id.gaming ? 0.03 : 0), 0.2, 0.98);
+    return { perf: perf, fps: fps, stab: stab };
+  };
+  /* efeito de cada fator do aparelho (em pontos da escala 0–200, para o campo Geral; cada campo usa seu peso) */
+  function devEffects(id, tp, pp) {
+    return {
+      smooth: interp([[30, 12], [45, 8], [60, 5], [90, 0], [120, -6], [144, -9], [240, -12]], pp.fps),
+      touch: (0.55 - tp.touch) * 24,
+      dens: clamp(-16 * Math.log(tp.ppi / 400) / Math.LN2, -10, 10),
+      instab: pp.stab < 0.8 ? -(0.8 - pp.stab) * 30 : (pp.stab - 0.8) * 20
+    };
+  }
+  /* perfil completo do aparelho (usado também para mostrar "dados usados") */
+  E.profile = function (st) {
+    var id = E.identify(st), tp = E.touchProfile(id), pp = E.perfProfile(id);
+    return { id: id, touch: tp.touch, shortPx: tp.shortPx, ppi: tp.ppi, perf: pp.perf, fps: pp.fps, stab: pp.stab, fx: devEffects(id, tp, pp) };
   };
 
-  /* input: { device, mode:'ranked'|'x1'|'all', purpose, style, player, level, variant } */
-  E.generateSensi = function (inp) {
+  /* input: { device, mode:'ranked'|'x1'|'all', purpose, style, player, level, variant }
+   * devolve { steps:[{id, phrase, w, fields, run()}], ctx, result() } — rodar todos os passos e chamar result() */
+  E.start = function (inp) {
+    inp = inp || {};
     var st = inp.device || E.defaultState();
     var mode = D.PURPOSES[inp.mode] ? inp.mode : 'ranked';
     var purposes = D.PURPOSES[mode].items;
@@ -168,47 +228,140 @@
     var P = purposes[purposeKey];
     var styleKey = D.STYLES[inp.style] ? inp.style : 'equil';
     var playerKey = D.PLAYERS[inp.player] ? inp.player : 'equil';
-    var vIdx = ((inp.variant || 0) % D.VARIANTS.length + D.VARIANTS.length) % D.VARIANTS.length;
-    var V = D.VARIANTS[vIdx];
+    var nv = D.VARIANTS.length, vIdx = (((inp.variant || 0) % nv) + nv) % nv, V = D.VARIANTS[vIdx];
     var sOff = styleOffsets(styleKey, inp.level), pOff = D.PLAYERS[playerKey].off, uOff = P.off;
-    var dev = E.deviceAdjust(st);
-    var vals = {}, raw = [], clamped = false;
-    D.FIELDS.forEach(function (f, i) {
-      var devPart = dev.total * f.w;
-      var v = D.BASE[i] + sOff[i] + pOff[i] + uOff[i] + devPart + V.off[i];
-      raw.push(v);
+    var C = { st: st, raw: [0, 0, 0, 0, 0, 0], out: null, ceil: [], soft: [], notes: {}, ran: {} };
+    var W = D.DEV_W;
+
+    function neutral(i) { return D.ANCHOR[i] + D.CAPA_BIAS[i]; }
+    function devSum(i) {
+      var fx = C.fx, ins = (fx.instab > 0 && i > 1) ? 0 : fx.instab;
+      return fx.smooth * W.smooth[i] + fx.touch * W.touch[i] + fx.dens * W.dens[i] + ins * W.instab[i];
+    }
+    function brandAdj(i) { return (D.BRAND_TREND[C.id.brand] || [0, 0, 0, 0, 0, 0])[i]; }
+    function varAdj(i) { return V.off[i] * C.step; }
+    function indep(i) { return neutral(i) + sOff[i] + pOff[i] + uOff[i] + devSum(i) + brandAdj(i) + varAdj(i); }
+    function ceilOf(i) { return D.CEIL[i] - (1 - C.pp.stab) * D.CEIL_OVERSHOOT[i] - Math.max(0, 0.55 - C.tp.touch) * D.CEIL_TOUCH[i]; }
+
+    var steps = [];
+    function add(id, fields, fn) {
+      var def = D.STEPS.filter(function (x) { return x.id === id; })[0];
+      steps.push({ id: id, phrase: def.phrase, w: def.w, fields: fields || [], run: function () { var d = fn(); C.ran[id] = true; return d; } });
+    }
+
+    add('identify', [], function () {
+      C.id = E.identify(st);
+      var origin = st.source === 'db' ? 'dados da base do app' : st.source === 'custom' ? 'aparelho salvo por você' : st.source === 'manual' ? 'dados informados por você' : 'aparelho genérico (estimado)';
+      return C.id.name + ' · ' + C.id.hz + ' Hz' + (C.id.ram ? ' · ' + C.id.ram + ' GB' : '') + ' · ' + origin;
     });
-    var out = raw.map(function (v) { var r = Math.round(clamp(v, 20, 100)); if (r !== Math.round(v)) clamped = true; return r; });
-    /* mais zoom = sensibilidade menor ou igual */
-    if (out[2] > out[1]) out[2] = out[1];
-    if (out[3] > out[2]) out[3] = out[2];
-    if (out[4] > out[3]) out[4] = out[3];
-    D.FIELDS.forEach(function (f, i) { vals[f.k] = out[i]; });
+    add('touch', [], function () {
+      C.tp = E.touchProfile(C.id);
+      return 'toque estimado ' + Math.round(C.tp.touch * 100) + '/100 · tela ~' + Math.round(C.tp.ppi) + ' ppi (estimada)';
+    });
+    add('perf', [], function () {
+      C.pp = E.perfProfile(C.id);
+      C.fx = devEffects(C.id, C.tp, C.pp);
+      C.step = 2.2 + 1.6 * C.pp.stab;
+      return 'desempenho nível ' + C.id.tier + '/5 · ~' + C.pp.fps + ' quadros/s · estabilidade ' + Math.round(C.pp.stab * 100) + '/100';
+    });
+    add('geral', ['geral'], function () {
+      C.raw[0] = indep(0);
+      return 'Geral calculada: movimento da mira e puxada para subir capa';
+    });
+    add('redDot', ['redDot'], function () {
+      var gap = P.gap == null ? 6 : P.gap;
+      C.gap = gap;
+      C.raw[1] = 0.75 * indep(1) + 0.25 * (C.raw[0] + gap);
+      return 'Ponto Vermelho acompanha a Geral com folga de ' + gap + ' (' + P.label + ')';
+    });
+    add('scopes', ['scope2x', 'scope4x', 'awm', 'look'], function () {
+      for (var i = 2; i <= 4; i++) C.raw[i] = 0.6 * indep(i) + 0.4 * D.ZOOM_RATIO[i] * C.raw[1];
+      C.raw[5] = indep(5);
+      return '2x, 4x e AWM seguem o Ponto Vermelho; Olhadinha calculada à parte';
+    });
+    add('balance', [], function () {
+      var hits = 0, out = C.raw.map(function (v, i) {
+        var c = ceilOf(i), knee = c - 8, x = v;
+        C.ceil[i] = c; C.soft[i] = false;
+        if (x > knee) { x = knee + (x - knee) * 0.4; C.soft[i] = true; hits++; }
+        return Math.max(D.FLOOR[i], Math.min(c, x));
+      });
+      /* mais zoom = sensibilidade menor (com folga entre os campos) */
+      var ord = 0;
+      if (out[2] > out[1] - 4) { out[2] = out[1] - 4; ord++; }
+      if (out[3] > out[2] - 4) { out[3] = out[2] - 4; ord++; }
+      if (out[4] > out[3] - 8) { out[4] = out[3] - 8; ord++; }
+      C.out = out.map(function (v) { return Math.round(clamp(v, SMIN, SMAX)); });
+      C.hits = hits; C.ord = ord;
+      return hits ? 'teto de segurança do aparelho aplicado em ' + hits + (hits === 1 ? ' campo' : ' campos') : 'nenhum campo passou do teto de segurança do aparelho';
+    });
+    add('capa', [], function () {
+      var G = C.out[0], PV = C.out[1];
+      var delta = G - (neutral(0) + devSum(0) + brandAdj(0));
+      var pull = delta >= 10 ? 'rápida' : delta <= -6 ? 'controlada' : 'equilibrada';
+      var margin = Math.min(C.ceil[0] - G, C.ceil[1] - PV);
+      var marginL = margin >= 16 ? 'ampla' : margin >= 7 ? 'média' : 'curta';
+      var ctrl = C.pp.stab >= 0.65 && C.tp.touch >= 0.6 ? 'firme' : C.pp.stab >= 0.5 ? 'boa' : 'sensível';
+      C.capa = { pull: pull, margin: marginL, marginPts: Math.round(margin), control: ctrl, delta: Math.round(delta) };
+      return 'puxada ' + pull + ' · margem de segurança ' + marginL;
+    });
+    add('final', ['geral', 'redDot', 'scope2x', 'scope4x', 'awm', 'look'], function () {
+      C.done = true;
+      return '6 valores prontos na escala 0–200 do Free Fire';
+    });
 
-    var parts = [{ label: 'Ponto de partida (equilibrado)', v: D.BASE[0], base: true }];
-    parts.push({ label: 'Velocidade: ' + D.STYLES[styleKey].label + (styleKey === 'custom' ? ' (nível ' + (inp.level || 5) + ')' : ''), v: sOff[0] });
-    parts.push({ label: 'Estilo de jogo: ' + D.PLAYERS[playerKey].label, v: pOff[0] });
-    parts.push({ label: 'Finalidade: ' + P.label, v: uOff[0] });
-    parts.push({ label: 'Desempenho do aparelho (nível ' + dev.tier + ' de 5)', v: dev.tierAdj });
-    parts.push({ label: 'Taxa de atualização (' + st.hz + ' Hz)', v: dev.hzAdj });
-    parts.push({ label: 'Tamanho da tela (' + String(st.inch).replace('.', ',') + '")', v: dev.sizeAdj });
-    if (vIdx) parts.push({ label: 'Variação: ' + V.name, v: V.off[0] });
-    parts.forEach(function (p) { p.v = Math.round(p.v * 10) / 10; });
-
-    return {
-      values: vals,
-      parts: parts,
-      clamped: clamped,
-      variant: vIdx,
-      variantName: V.name,
-      meta: {
-        device: st.name, hz: st.hz, ram: st.ram || 0, tier: dev.tier, inch: st.inch, source: st.source,
-        mode: mode, modeLabel: D.PURPOSES[mode].label, purpose: purposeKey, purposeLabel: P.label,
-        style: styleKey, styleLabel: D.STYLES[styleKey].label, player: playerKey, playerLabel: D.PLAYERS[playerKey].label, level: +inp.level || 5
-      },
-      input: { mode: mode, purpose: purposeKey, style: styleKey, player: playerKey, level: +inp.level || 5, variant: vIdx }
-    };
+    function result() {
+      steps.forEach(function (s) { if (!C.ran[s.id]) s.run(); });
+      var vals = {}, o = C.out;
+      D.FIELDS.forEach(function (f, i) { vals[f.k] = o[i]; });
+      var G = o[0], PV = o[1], pr = E.profile(st);
+      var pct = function (a, b) { return Math.round(a / b * 100); };
+      var notes = {
+        geral: 'Puxada ' + C.capa.pull + ' para subir capa. Parte de ' + (D.ANCHOR[0] + D.CAPA_BIAS[0]) + ' (referência de capa) e é deslocada pelo seu aparelho (~' + C.pp.fps + ' quadros/s, toque estimado ' + Math.round(C.tp.touch * 100) + '/100) e pelas suas escolhas.',
+        redDot: 'Controle de combate próximo: fica ' + (PV - G >= 0 ? PV - G + ' acima' : (G - PV) + ' abaixo') + ' da Geral (alvo da finalidade: ' + C.gap + '), para a capa subir parecido com a mira aberta e fechada.',
+        scope2x: 'Equilíbrio entre velocidade e precisão: cerca de ' + pct(o[2], PV) + '% do Ponto Vermelho, com os ajustes do seu estilo.',
+        scope4x: 'Controle em distância maior: cerca de ' + pct(o[3], PV) + '% do Ponto Vermelho, mais contida para a mira não passar da cabeça.',
+        awm: 'Precisão e estabilidade: cerca de ' + pct(o[4], PV) + '% do Ponto Vermelho, limitada pela estabilidade esperada do aparelho.',
+        look: 'Calculada à parte das miras: giro rápido e confortável, ajustado pela fluidez e pelo toque do aparelho.'
+      };
+      D.FIELDS.forEach(function (f, i) { if (C.soft[i]) notes[f.k] += ' O teto de segurança do aparelho (' + Math.round(C.ceil[i]) + ') segurou este campo.'; });
+      var parts = [{ label: 'Referência Free Fire para celular intermediário de 90 Hz', v: D.ANCHOR[0], base: true }];
+      parts.push({ label: 'Foco em subir capa (fixo do app)', v: D.CAPA_BIAS[0] });
+      parts.push({ label: 'Velocidade: ' + D.STYLES[styleKey].label + (styleKey === 'custom' ? ' (nível ' + (inp.level || 5) + ')' : ''), v: sOff[0] });
+      parts.push({ label: 'Estilo de jogo: ' + D.PLAYERS[playerKey].label, v: pOff[0] });
+      parts.push({ label: 'Finalidade: ' + P.label, v: uOff[0] });
+      parts.push({ label: 'Fluidez (~' + C.pp.fps + ' quadros/s estimados)', v: C.fx.smooth * W.smooth[0] });
+      parts.push({ label: 'Resposta ao toque (estimada)', v: C.fx.touch * W.touch[0] });
+      parts.push({ label: 'Densidade da tela (estimada)', v: C.fx.dens * W.dens[0] });
+      parts.push({ label: 'Estabilidade esperada na partida', v: C.fx.instab * W.instab[0] });
+      if (brandAdj(0)) parts.push({ label: 'Tendência da marca (' + D.BRAND_LABEL[C.id.brand] + ')', v: brandAdj(0) });
+      if (vIdx) parts.push({ label: 'Variação: ' + V.name, v: varAdj(0) });
+      var sum = 0; parts.forEach(function (p) { sum += p.v; });
+      if (Math.abs(G - sum) >= 0.5) parts.push({ label: 'Teto de segurança / faixa útil', v: G - sum });
+      parts.forEach(function (p) { p.v = r1(p.v); });
+      return {
+        values: vals,
+        parts: parts,
+        notes: notes,
+        capa: C.capa,
+        profile: { id: pr.id, touch: Math.round(C.tp.touch * 100), stab: Math.round(C.pp.stab * 100), fps: C.pp.fps, perf: Math.round(C.pp.perf), ppi: Math.round(C.tp.ppi), data: pr.id.data },
+        ceil: C.ceil.map(Math.round),
+        clamped: C.hits > 0 || C.ord > 0,
+        variant: vIdx,
+        variantName: V.name,
+        meta: {
+          game: D.GAME, scale: SMAX,
+          device: st.name, hz: st.hz, ram: st.ram || 0, tier: C.id.tier, inch: st.inch, source: st.source, fps: C.pp.fps,
+          mode: mode, modeLabel: D.PURPOSES[mode].label, purpose: purposeKey, purposeLabel: P.label,
+          style: styleKey, styleLabel: D.STYLES[styleKey].label, player: playerKey, playerLabel: D.PLAYERS[playerKey].label, level: +inp.level || 5
+        },
+        input: { mode: mode, purpose: purposeKey, style: styleKey, player: playerKey, level: +inp.level || 5, variant: vIdx }
+      };
+    }
+    return { steps: steps, ctx: C, result: result };
   };
+  E.generateSensi = function (inp) { return E.start(inp).result(); };
+
   E.sensiTitle = function (res) { return res.meta.device + ' · ' + res.meta.modeLabel + ' — ' + res.meta.purposeLabel; };
   E.sensiSub = function (res) { return res.meta.styleLabel + ' · ' + res.variantName; };
   E.sensiLines = function (vals) {
@@ -216,12 +369,14 @@
   };
   E.sensiText = function (res, vals) {
     vals = vals || res.values;
-    var m = res.meta;
-    return ['JHÔNATA SENSI',
+    var m = res.meta, legacy = !m.scale;
+    return ['JHÔNATA SENSI · Free Fire' + (legacy ? '' : ' · escala 0–200'),
       'Aparelho: ' + m.device + ' (' + m.hz + ' Hz' + (m.ram ? ', ' + m.ram + ' GB' : '') + ')',
       'Tipo: ' + m.modeLabel + ' · ' + m.purposeLabel + ' · ' + m.styleLabel,
       'Variação: ' + res.variantName,
-      ''].concat(E.sensiLines(vals)).concat(['', 'Recomendação estimada. Teste no treino e ajuste de 2 em 2 pontos.']).join('\n');
+      ''].concat(E.sensiLines(vals)).concat(['', legacy
+        ? 'Salvo na escala antiga (até 100). Gere de novo para a escala 0–200 do Free Fire.'
+        : 'Recomendação estimada para o Free Fire (escala 0–200). Teste no treino e ajuste de 3 em 3 pontos.']).join('\n');
   };
   E.diffVals = function (a, b) {
     return D.FIELDS.map(function (f) { return { k: f.k, l: f.l, a: a[f.k], b: b[f.k], d: b[f.k] - a[f.k] }; });
