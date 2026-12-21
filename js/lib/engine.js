@@ -230,18 +230,24 @@
     var playerKey = D.PLAYERS[inp.player] ? inp.player : 'equil';
     var nv = D.VARIANTS.length, vIdx = (((inp.variant || 0) % nv) + nv) % nv, V = D.VARIANTS[vIdx];
     var sOff = styleOffsets(styleKey, inp.level), pOff = D.PLAYERS[playerKey].off, uOff = P.off;
-    var C = { st: st, raw: [0, 0, 0, 0, 0, 0], out: null, ceil: [], soft: [], notes: {}, ran: {} };
+    var C = { st: st, raw: [0, 0, 0, 0, 0, 0], out: null, ceil: [], soft: [], notes: {}, ran: {}, pv2: [0, 0, 0, 0, 0, 0] };
     var W = D.DEV_W;
+    /* ATUALIZAÇÃO 2: modo de geração, DPI, estilo de jogo e calibração (tudo opcional; sem eles o resultado é o de antes) */
+    var GM = (D.GEN && D.GEN[inp.gen]) || null, genKey = GM ? inp.gen : '';
+    var gOff = GM ? GM.off : [0, 0, 0, 0, 0, 0], gain = GM ? GM.gain : { smooth: 1, touch: 1, instab: 1 };
+    var ordGap = GM ? GM.ord : [4, 4, 8];
+    var biasArr = D.FIELDS.map(function (f) { return clamp(+((inp.bias || {})[f.k]) || 0, -12, 12); });
 
     function neutral(i) { return D.ANCHOR[i] + D.CAPA_BIAS[i]; }
     function devSum(i) {
       var fx = C.fx, ins = (fx.instab > 0 && i > 1) ? 0 : fx.instab;
-      return fx.smooth * W.smooth[i] + fx.touch * W.touch[i] + fx.dens * W.dens[i] + ins * W.instab[i];
+      return fx.smooth * W.smooth[i] * gain.smooth + fx.touch * W.touch[i] * gain.touch + fx.dens * W.dens[i] + ins * W.instab[i] * gain.instab;
     }
     function brandAdj(i) { return (D.BRAND_TREND[C.id.brand] || [0, 0, 0, 0, 0, 0])[i]; }
     function varAdj(i) { return V.off[i] * C.step; }
-    function indep(i) { return neutral(i) + sOff[i] + pOff[i] + uOff[i] + devSum(i) + brandAdj(i) + varAdj(i); }
-    function ceilOf(i) { return D.CEIL[i] - (1 - C.pp.stab) * D.CEIL_OVERSHOOT[i] - Math.max(0, 0.55 - C.tp.touch) * D.CEIL_TOUCH[i]; }
+    function extra(i) { return gOff[i] + C.pv2[i] + biasArr[i]; }
+    function indep(i) { return neutral(i) + sOff[i] + pOff[i] + uOff[i] + devSum(i) + brandAdj(i) + varAdj(i) + extra(i); }
+    function ceilOf(i) { return D.CEIL[i] + (GM ? GM.ceilAdj[i] : 0) - (1 - C.pp.stab) * D.CEIL_OVERSHOOT[i] - Math.max(0, 0.55 - C.tp.touch) * D.CEIL_TOUCH[i]; }
 
     var steps = [];
     function add(id, fields, fn) {
@@ -264,18 +270,41 @@
       C.step = 2.2 + 1.6 * C.pp.stab;
       return 'desempenho nível ' + C.id.tier + '/5 · ~' + C.pp.fps + ' quadros/s · estabilidade ' + Math.round(C.pp.stab * 100) + '/100';
     });
+    add('profile', [], function () {
+      /* estilo de jogo (dedos e hábitos), DPI informado e calibração pessoal */
+      var parts = [], i, fo = D.FINGERS && D.FINGERS[inp.fingers], tags = (inp.tags || []).filter(function (t) { return D.PLAYSTYLES && D.PLAYSTYLES[t]; });
+      var dpi = +inp.dpi, dpiOk = dpi >= D.DPI.min && dpi <= D.DPI.max;
+      C.dpiAdj = 0; C.dpiRef = 0;
+      if (dpiOk) {
+        C.dpiRef = Math.round(C.tp.ppi * 0.95);
+        C.dpiAdj = clamp(3.2 * Math.log(dpi / C.dpiRef) / Math.LN2, -D.DPI.maxEffect, D.DPI.maxEffect);
+      }
+      C.fingerOff = fo ? fo.off.slice() : [0, 0, 0, 0, 0, 0];
+      C.tagOff = [0, 0, 0, 0, 0, 0];
+      tags.forEach(function (t) { D.PLAYSTYLES[t].off.forEach(function (v, j) { C.tagOff[j] += v; }); });
+      for (i = 0; i < 6; i++) {
+        C.tagOff[i] = clamp(C.tagOff[i], -8, 8);
+        C.pv2[i] = C.fingerOff[i] + C.tagOff[i] + C.dpiAdj * D.DPI.weight[i];
+      }
+      if (fo) parts.push(fo.label);
+      if (tags.length) parts.push(tags.length + (tags.length === 1 ? ' hábito' : ' hábitos'));
+      parts.push(dpiOk ? 'DPI ' + dpi + ' (efeito estimado ' + (C.dpiAdj >= 0 ? '+' : '') + (Math.round(C.dpiAdj * 10) / 10) + ')' : 'DPI não informado');
+      if (biasArr.some(function (b) { return b; })) parts.push('calibração pessoal aplicada');
+      return parts.join(' · ');
+    });
     add('geral', ['geral'], function () {
       C.raw[0] = indep(0);
-      return 'Geral calculada: movimento da mira e puxada para subir capa';
+      return (GM ? GM.label + ': ' : '') + 'Geral calculada: movimento da mira e puxada para subir capa';
     });
     add('redDot', ['redDot'], function () {
-      var gap = P.gap == null ? 6 : P.gap;
+      var gap = GM ? GM.gap : (P.gap == null ? 6 : P.gap);
       C.gap = gap;
       C.raw[1] = 0.75 * indep(1) + 0.25 * (C.raw[0] + gap);
       return 'Ponto Vermelho acompanha a Geral com folga de ' + gap + ' (' + P.label + ')';
     });
     add('scopes', ['scope2x', 'scope4x', 'awm', 'look'], function () {
-      for (var i = 2; i <= 4; i++) C.raw[i] = 0.6 * indep(i) + 0.4 * D.ZOOM_RATIO[i] * C.raw[1];
+      var bl = GM ? GM.blend : 0.4;
+      for (var i = 2; i <= 4; i++) C.raw[i] = (1 - bl) * indep(i) + bl * (GM ? GM.ratio[i] : D.ZOOM_RATIO[i]) * C.raw[1];
       C.raw[5] = indep(5);
       return '2x, 4x e AWM seguem o Ponto Vermelho; Olhadinha calculada à parte';
     });
@@ -288,9 +317,10 @@
       });
       /* mais zoom = sensibilidade menor (com folga entre os campos) */
       var ord = 0;
-      if (out[2] > out[1] - 4) { out[2] = out[1] - 4; ord++; }
-      if (out[3] > out[2] - 4) { out[3] = out[2] - 4; ord++; }
-      if (out[4] > out[3] - 8) { out[4] = out[3] - 8; ord++; }
+      if (out[2] > out[1] - ordGap[0]) { out[2] = out[1] - ordGap[0]; ord++; }
+      if (out[3] > out[2] - ordGap[1]) { out[3] = out[2] - ordGap[1]; ord++; }
+      if (out[4] > out[3] - ordGap[2]) { out[4] = out[3] - ordGap[2]; ord++; }
+      if (GM && E.genPost) { var pr0 = out.join(); E.genPost(GM.post, out, C); if (out.join() !== pr0) ord++; }
       C.out = out.map(function (v) { return Math.round(clamp(v, SMIN, SMAX)); });
       C.hits = hits; C.ord = ord;
       return hits ? 'teto de segurança do aparelho aplicado em ' + hits + (hits === 1 ? ' campo' : ' campos') : 'nenhum campo passou do teto de segurança do aparelho';
@@ -330,6 +360,11 @@
       parts.push({ label: 'Velocidade: ' + D.STYLES[styleKey].label + (styleKey === 'custom' ? ' (nível ' + (inp.level || 5) + ')' : ''), v: sOff[0] });
       parts.push({ label: 'Estilo de jogo: ' + D.PLAYERS[playerKey].label, v: pOff[0] });
       parts.push({ label: 'Finalidade: ' + P.label, v: uOff[0] });
+      if (GM) parts.push({ label: GM.label, v: gOff[0] });
+      if (C.fingerOff && C.fingerOff[0]) parts.push({ label: 'Quantidade de dedos (' + D.FINGERS[inp.fingers].label + ')', v: C.fingerOff[0] });
+      if (C.tagOff && C.tagOff[0]) parts.push({ label: 'Hábitos de jogo escolhidos', v: C.tagOff[0] });
+      if (C.dpiAdj) parts.push({ label: 'DPI informado (efeito estimado)', v: C.dpiAdj * D.DPI.weight[0] });
+      if (biasArr[0]) parts.push({ label: 'Sua calibração pessoal', v: biasArr[0] });
       parts.push({ label: 'Fluidez (~' + C.pp.fps + ' quadros/s estimados)', v: C.fx.smooth * W.smooth[0] });
       parts.push({ label: 'Resposta ao toque (estimada)', v: C.fx.touch * W.touch[0] });
       parts.push({ label: 'Densidade da tela (estimada)', v: C.fx.dens * W.dens[0] });
@@ -353,16 +388,20 @@
           game: D.GAME, scale: SMAX,
           device: st.name, hz: st.hz, ram: st.ram || 0, tier: C.id.tier, inch: st.inch, source: st.source, fps: C.pp.fps,
           mode: mode, modeLabel: D.PURPOSES[mode].label, purpose: purposeKey, purposeLabel: P.label,
-          style: styleKey, styleLabel: D.STYLES[styleKey].label, player: playerKey, playerLabel: D.PLAYERS[playerKey].label, level: +inp.level || 5
+          style: styleKey, styleLabel: D.STYLES[styleKey].label, player: playerKey, playerLabel: D.PLAYERS[playerKey].label, level: +inp.level || 5,
+          gen: genKey, genLabel: GM ? GM.label : '', dpi: (+inp.dpi >= D.DPI.min && +inp.dpi <= D.DPI.max) ? +inp.dpi : 0,
+          fingers: D.FINGERS[inp.fingers] ? +inp.fingers : 0, tags: (inp.tags || []).filter(function (t) { return D.PLAYSTYLES[t]; }), calibrated: biasArr.some(function (b) { return b; })
         },
-        input: { mode: mode, purpose: purposeKey, style: styleKey, player: playerKey, level: +inp.level || 5, variant: vIdx }
+        input: { mode: mode, purpose: purposeKey, style: styleKey, player: playerKey, level: +inp.level || 5, variant: vIdx,
+          gen: genKey, dpi: (+inp.dpi >= D.DPI.min && +inp.dpi <= D.DPI.max) ? +inp.dpi : 0, fingers: D.FINGERS[inp.fingers] ? +inp.fingers : 0,
+          tags: (inp.tags || []).filter(function (t) { return D.PLAYSTYLES[t]; }), bias: inp.bias || null }
       };
     }
     return { steps: steps, ctx: C, result: result };
   };
   E.generateSensi = function (inp) { return E.start(inp).result(); };
 
-  E.sensiTitle = function (res) { return res.meta.device + ' · ' + res.meta.modeLabel + ' — ' + res.meta.purposeLabel; };
+  E.sensiTitle = function (res) { return res.meta.device + ' · ' + (res.meta.genLabel || res.meta.modeLabel) + ' — ' + res.meta.purposeLabel; };
   E.sensiSub = function (res) { return res.meta.styleLabel + ' · ' + res.variantName; };
   E.sensiLines = function (vals) {
     return D.FIELDS.map(function (f) { return f.l + ': ' + vals[f.k]; });

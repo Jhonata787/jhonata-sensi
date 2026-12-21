@@ -2,10 +2,11 @@
    A lista de arquivos e a versão do cache são geradas por tools/atualizar-cache.py */
 
 // <ATUALIZAR-CACHE:INICIO> (gerado por tools/atualizar-cache.py - nao edite a mao)
-const VERSAO = 'vd135ff7271';
+const VERSAO = 'vadfdbed6f8';
 const ARQUIVOS = [
   './',
   './css/hud.css',
+  './css/mega.css',
   './css/menu.css',
   './css/pages.css',
   './css/regedit.css',
@@ -30,11 +31,24 @@ const ARQUIVOS = [
   './js/data/devices-3.js',
   './js/data/profiles.js',
   './js/data/regedit.js',
+  './js/data/v2.js',
   './js/lib/detect.js',
+  './js/lib/engine-v2.js',
   './js/lib/engine.js',
   './js/lib/processing.js',
   './js/lib/regedit-engine.js',
   './js/script.js',
+  './js/tools/brevent.js',
+  './js/tools/fullred.js',
+  './js/tools/hud.js',
+  './js/tools/liso.js',
+  './js/tools/mega.js',
+  './js/tools/menu.js',
+  './js/tools/optimize.js',
+  './js/tools/regedit.js',
+  './js/tools/saved.js',
+  './js/tools/sensi.js',
+  './js/tools/settings.js',
   './js/ui/common.js',
   './js/ui/device-picker.js',
   './manifest.json',

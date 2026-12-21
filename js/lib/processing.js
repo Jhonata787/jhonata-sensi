@@ -82,6 +82,7 @@
             h('div', { class: 'proc-ok' }, J.icon('check', 'l')), burstHost),
           h('div', { class: 'proc-kick' }, 'Aparelho'),
           h('h3', { class: 'proc-dev' }, o.deviceName || 'Aparelho'),
+          o.modeLabel ? h('p', { class: 'proc-mode' }, o.modeLabel) : null,
           phrase, detail, barBox, chipList));
       document.body.appendChild(root);
 

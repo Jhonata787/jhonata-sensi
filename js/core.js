@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var JS = (window.JS = window.JS || {});
-  JS.VERSION = '1.0.0';
+  JS.VERSION = '2.0.0';
   JS.data = JS.data || {};
   JS.tools = {};
   JS.ui = {};
@@ -113,7 +113,7 @@
     remove: function (k) { delete mem[k]; if (LS) { try { localStorage.removeItem('jhs.' + k); } catch (e) { /* ignore */ } } },
     dump: function () {
       var out = {};
-      ['settings', 'saved', 'history', 'sensi.last', 'hud.cfg', 'device.last', 'device.manual', 'optimize.checks'].forEach(function (k) {
+      ['settings', 'saved', 'history', 'sensi.last', 'hud.cfg', 'hud.custom', 'device.last', 'device.manual', 'optimize.checks', 'evo', 'dpi.cfg', 'player.cfg', 'calib.bias', 'calib.log', 'hud.demo'].forEach(function (k) {
         var v = JS.store.get(k, undefined); if (v !== undefined) out[k] = v;
       });
       return out;
@@ -170,6 +170,20 @@
       JS.bus.emit('saved');
     }
   };
+  /* nome personalizado e favorito dentro dos salvos (campos novos: os antigos continuam iguais) */
+  JS.saved.update = function (id, patch) {
+    var list = JS.saved.all(), hit = null;
+    list.forEach(function (i) { if (i.id === id) { Object.assign(i, patch); hit = i; } });
+    if (hit) { JS.store.set('saved', list); JS.bus.emit('saved'); }
+    return hit;
+  };
+  JS.saved.byKey = function (type, key) { return JS.saved.all().filter(function (i) { return i.type === type && i.key === key; })[0] || null; };
+  JS.saved.setFav = function (item, fav) {
+    var rec = JS.saved.byKey(item.type, item.key || JS.hash(JSON.stringify(item.data)));
+    if (!rec) { if (!fav) return null; rec = JS.saved.add(item); }
+    return JS.saved.update(rec.id, { fav: !!fav });
+  };
+
   JS.history = {
     all: function () { return JS.store.get('history', []); },
     add: function (item) {

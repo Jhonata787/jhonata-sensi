@@ -51,15 +51,16 @@
 
   /* ordem real das etapas do cálculo (a tela de processamento mostra estas mesmas etapas) */
   J.data.STEPS = [
-    { id: 'identify', w: 8, phrase: 'Identificando seu aparelho...' },
-    { id: 'touch', w: 10, phrase: 'Analisando a resposta ao toque...' },
+    { id: 'identify', w: 8, phrase: 'Identificando seu dispositivo...' },
+    { id: 'touch', w: 10, phrase: 'Analisando as características da tela...' },
     { id: 'perf', w: 12, phrase: 'Estudando o desempenho do dispositivo...' },
-    { id: 'geral', w: 14, phrase: 'Calculando a sensibilidade Geral do Free Fire...' },
-    { id: 'redDot', w: 12, phrase: 'Ajustando o Ponto Vermelho...' },
-    { id: 'scopes', w: 16, phrase: 'Otimizando as configurações das miras...' },
+    { id: 'profile', w: 8, phrase: 'Lendo seu estilo de jogo e seu DPI...' },
+    { id: 'geral', w: 12, phrase: 'Calculando os parâmetros de sensibilidade...' },
+    { id: 'redDot', w: 10, phrase: 'Ajustando o Ponto Vermelho...' },
+    { id: 'scopes', w: 14, phrase: 'Ajustando o equilíbrio das miras...' },
     { id: 'balance', w: 10, phrase: 'Equilibrando velocidade e precisão...' },
-    { id: 'capa', w: 10, phrase: 'Preparando sua sensibilidade para subir capa...' },
-    { id: 'final', w: 8, phrase: 'Finalizando sua configuração personalizada para Free Fire...' }
+    { id: 'capa', w: 10, phrase: 'Preparando a configuração para subir capa...' },
+    { id: 'final', w: 8, phrase: 'Finalizando sua sensibilidade personalizada...' }
   ];
 
   J.data.STYLES = {

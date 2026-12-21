@@ -35,17 +35,26 @@
       page.appendChild(stageHost);
 
       var stage = h('div', { class: 'stage', role: 'application', 'aria-label': 'Prévia do HUD. Arraste os botões de tiro.' });
-      var ghosts = [
-        ['mini-mapa', 'left:2%;top:5%;width:15%;height:30%;border-radius:10px'],
-        ['placar', 'left:38%;top:4%;width:24%;height:8%;border-radius:6px'],
-        ['joystick', 'left:5%;top:52%;width:20%;aspect-ratio:1;border-radius:50%'],
-        ['mira', 'left:68%;top:6%;width:12%;height:10%;border-radius:6px'],
-        ['pular', 'left:91%;top:72%;width:7%;aspect-ratio:1;border-radius:50%'],
-        ['agachar', 'left:76%;top:80%;width:7%;aspect-ratio:1;border-radius:50%'],
-        ['recarregar', 'left:68%;top:58%;width:7%;aspect-ratio:1;border-radius:50%'],
-        ['armas', 'left:55%;top:84%;width:18%;height:10%;border-radius:6px']
+      var GH = [
+        { n: 'mini-mapa', x: 2, y: 5, w: 15, h: 30, r: '10px' },
+        { n: 'placar', x: 38, y: 4, w: 24, h: 8, r: '6px' },
+        { n: 'joystick', x: 5, y: 52, w: 20, sq: 1, r: '50%' },
+        { n: 'mira', x: 68, y: 6, w: 12, h: 10, r: '6px' },
+        { n: 'pular', x: 91, y: 72, w: 7, sq: 1, r: '50%' },
+        { n: 'agachar', x: 76, y: 80, w: 7, sq: 1, r: '50%' },
+        { n: 'recarregar', x: 68, y: 58, w: 7, sq: 1, r: '50%' },
+        { n: 'armas', x: 55, y: 84, w: 18, h: 10, r: '6px' }
       ];
-      ghosts.forEach(function (g) { stage.appendChild(h('div', { class: 'gh', style: { cssText: g[1] } }, h('span', null, g[0]))); });
+      cfg.demo = cfg.demo || {};
+      var ghEl = {};
+      GH.forEach(function (g) {
+        var el = h('div', { class: 'gh mv', dataset: { g: g.n }, role: 'button', 'aria-label': 'Elemento demonstrativo: ' + g.n + '. Arraste para reposicionar.' }, h('span', null, g.n));
+        el.style.width = g.w + '%'; el.style.borderRadius = g.r;
+        if (g.sq) el.style.aspectRatio = '1'; else el.style.height = g.h + '%';
+        ghEl[g.n] = el; stage.appendChild(el);
+      });
+      function ghPos(g) { var d = cfg.demo[g.n]; return d ? { x: d.x, y: d.y } : { x: g.x, y: g.y }; }
+      function ghLayout() { GH.forEach(function (g) { var p = ghPos(g); ghEl[g.n].style.left = p.x + '%'; ghEl[g.n].style.top = p.y + '%'; }); }
       stage.appendChild(h('div', { class: 'gh-note' }, 'ilustração genérica · não é o HUD real'));
       var tzL = h('div', { class: 'tz far' }), tzLe = h('div', { class: 'tz easy' }), tzR = h('div', { class: 'tz far' }), tzRe = h('div', { class: 'tz easy' });
       [tzL, tzLe, tzR, tzRe].forEach(function (z) { stage.appendChild(z); });
@@ -62,7 +71,7 @@
       function px() { return stage.clientHeight / E.screenPhysical(cfg.inch, cfg.aspect).Hmm; } /* px por mm */
       function layout() {
         stage.style.setProperty('--ar', cfg.aspect);
-        stage.classList.toggle('grid', !!cfg.grid);
+        stage.classList.toggle('grid', !!cfg.grid); ghLayout();
         var H = stage.clientHeight, W = stage.clientWidth, s = H / E.screenPhysical(cfg.inch, cfg.aspect).Hmm;
         KEYS.forEach(function (k) {
           var b = cfg.b[k], el = btns[k];
@@ -85,6 +94,13 @@
       stage.addEventListener('pointerdown', function (e) {
         var r = rect(), tgt = e.target.closest ? e.target.closest('.hb') : null;
         if (cfg.mode === 'test') { testTap(e, r); e.preventDefault(); return; }
+        var gt = (!tgt && cfg.mode === 'move' && e.target.closest) ? e.target.closest('.gh.mv') : null;
+        if (gt) {
+          var gg = GH.filter(function (x) { return x.n === gt.dataset.g; })[0], gp = ghPos(gg), gr = gt.getBoundingClientRect();
+          drag = { gh: gg, id: e.pointerId, dx: e.clientX - (r.left + gp.x / 100 * r.width), dy: e.clientY - (r.top + gp.y / 100 * r.height), w: gr.width / r.width * 100, hh: gr.height / r.height * 100 };
+          try { stage.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+          Object.keys(ghEl).forEach(function (n) { ghEl[n].classList.toggle('sel', n === gg.n); }); e.preventDefault(); return;
+        }
         if (tgt) {
           var k = tgt.dataset.k; cfg.sel = k;
           drag = { k: k, id: e.pointerId, dx: e.clientX - (r.left + cfg.b[k].x * r.width), dy: e.clientY - (r.top + cfg.b[k].y * r.height) };
@@ -94,9 +110,11 @@
       });
       stage.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        var r = rect(); drag.moved = true; setPos(drag.k, (e.clientX - drag.dx - r.left) / r.width, (e.clientY - drag.dy - r.top) / r.height); e.preventDefault();
+        var r = rect(); drag.moved = true;
+        if (drag.gh) { cfg.demo[drag.gh.n] = { x: Math.round(J.clamp((e.clientX - drag.dx - r.left) / r.width * 100, 0, 100 - drag.w) * 10) / 10, y: Math.round(J.clamp((e.clientY - drag.dy - r.top) / r.height * 100, 0, 100 - drag.hh) * 10) / 10 }; ghLayout(); e.preventDefault(); return; }
+        setPos(drag.k, (e.clientX - drag.dx - r.left) / r.width, (e.clientY - drag.dy - r.top) / r.height); e.preventDefault();
       });
-      function endDrag(e) { if (!drag || (e && e.pointerId !== drag.id)) return; var mv = drag.moved; drag = null; if (mv) touched(); else persist(); }
+      function endDrag(e) { if (!drag || (e && e.pointerId !== drag.id)) return; var mv = drag.moved, wasGh = !!drag.gh; drag = null; if (wasGh) { persist(); drawFull(); return; } if (mv) touched(); else persist(); }
       stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
 
       function testTap(e, r) {
@@ -136,13 +154,20 @@
       var tools = h('div', { class: 'stack tight' });
       page.appendChild(tools); page.appendChild(ctlHost);
       function setMode(m) { cfg.mode = m; stage.classList.toggle('placing', m === 'place'); stage.classList.toggle('testing', m === 'test'); if (m === 'test') { test = { hit: 0, miss: 0, dist: [] }; } paintTest(); drawTools(); drawFull(); }
+      function restoreAll() {
+        var base = cfg.preset === 'custom' ? 'rank' : cfg.preset;
+        cfg.demo = {}; cfg.preset = base; cfg.b = clone(D.HUD_PRESETS[base].b); E.hudClamp(cfg.b, cfg.aspect);
+        persist(); layout(); drawPresets(); drawControls(); drawFull(); J.toast('Posições restauradas', 'ok');
+      }
       function drawTools() {
         J.empty(tools);
         tools.appendChild(U.seg([{ v: 'move', l: 'Arrastar' }, { v: 'place', l: 'Tocar p/ posicionar' }, { v: 'test', l: 'Testar toque' }], cfg.mode, setMode));
         tools.appendChild(h('div', { class: 'row wrap' },
           h('button', { type: 'button', class: 'ghost sm' + (cfg.grid ? ' on' : ''), 'aria-pressed': cfg.grid ? 'true' : 'false', onClick: function () { cfg.grid = !cfg.grid; persist(); layout(); drawTools(); drawFull(); } }, 'Grade'),
           h('button', { type: 'button', class: 'ghost sm' + (cfg.thumb ? ' on' : ''), 'aria-pressed': cfg.thumb ? 'true' : 'false', onClick: function () { cfg.thumb = !cfg.thumb; persist(); layout(); drawTools(); drawFull(); } }, 'Zona do polegar'),
-          U.btn('Tela cheia', { kind: 'ghost', sm: true, icon: 'expand', onClick: enterFull })));
+          U.btn('Tela cheia', { kind: 'ghost', sm: true, icon: 'expand', onClick: enterFull }),
+          U.btn('Restaurar posição inicial', { kind: 'ghost', sm: true, icon: 'refresh', onClick: restoreAll })));
+        tools.appendChild(h('p', { class: 'note dim' }, 'Arraste o botão de tiro e também os blocos cinza (mini-mapa, joystick, pular...) para planejar o seu HUD.'));
         if (cfg.mode === 'test') tools.appendChild(h('p', { class: 'note' }, 'Modo teste: toque na prévia como se fosse atirar. Contamos acertos dentro do botão e a distância do centro em milímetros.'));
         if (cfg.thumb) tools.appendChild(h('p', { class: 'note dim' }, 'Verde = alcance confortável do polegar; amarelo = alcance com esforço. Estimativa para mão média, a partir do tamanho da tela escolhida.'));
       }
@@ -222,12 +247,23 @@
       page.appendChild(U.sec('04', 'Salvar e aplicar no jogo'));
       function curItem() {
         var label = cfg.preset === 'custom' ? 'Personalizado' : D.HUD_PRESETS[cfg.preset].label, b = cfg.b.fire1;
-        return { type: 'hud', key: J.hash(JSON.stringify(cfg.b) + cfg.aspect + cfg.inch), title: 'Botão de tiro · ' + label, sub: (dev ? dev.name + ' · ' : '') + 'principal ' + b.size + '%',
-          data: { cfg: { b: clone(cfg.b), aspect: cfg.aspect, inch: cfg.inch, preset: cfg.preset, sel: 'fire1', devId: cfg.devId }, device: dev ? dev.name : '' } };
+        return { type: 'hud', key: J.hash(JSON.stringify(cfg.b) + JSON.stringify(cfg.demo || {}) + cfg.aspect + cfg.inch), title: 'Botão de tiro · ' + label, sub: (dev ? dev.name + ' · ' : '') + 'principal ' + b.size + '%',
+          data: { cfg: { b: clone(cfg.b), demo: clone(cfg.demo || {}), aspect: cfg.aspect, inch: cfg.inch, preset: cfg.preset, sel: 'fire1', devId: cfg.devId }, device: dev ? dev.name : '' } };
+      }
+      function miniPreview() {
+        var m = h('div', { class: 'stage mini', style: { '--ar': cfg.aspect, pointerEvents: 'none' } });
+        GH.forEach(function (g) { var p = ghPos(g), e2 = h('div', { class: 'gh' }); e2.style.cssText = 'left:' + p.x + '%;top:' + p.y + '%;width:' + g.w + '%;border-radius:' + g.r + ';' + (g.sq ? 'aspect-ratio:1' : 'height:' + g.h + '%'); m.appendChild(e2); });
+        KEYS.forEach(function (k) { var b = cfg.b[k]; if (!b.on) return; var d = (b.size / 100) * E.HUD_DEFAULT_PCT; var e2 = h('div', { class: 'hb' }, h('div', { class: 'hb-i' })); e2.style.cssText = 'left:' + b.x * 100 + '%;top:' + b.y * 100 + '%;height:' + d + '%;aspect-ratio:1;opacity:' + (b.op / 100); m.appendChild(e2); });
+        return m;
+      }
+      function confirmSave() {
+        var b = cfg.b.fire1, body = h('div', { class: 'stack' }, miniPreview(),
+          h('p', { class: 'note' }, 'Botão principal ' + b.size + '% · opacidade ' + b.op + '%' + (cfg.b.fire2.on ? ' · esquerdo ' + cfg.b.fire2.size + '%' : '') + (cfg.b.fire3.on ? ' · extra ' + cfg.b.fire3.size + '%' : '') + '. É só uma prévia: o app não altera o HUD do jogo.'));
+        J.sheet({ title: 'Prévia antes de salvar', body: body, actions: [{ label: 'Voltar e ajustar' }, { label: 'Salvar layout', kind: 'primary', onClick: function () { J.saved.add(curItem()); J.history.add(curItem()); star.paint(); J.toast('Layout salvo em Meus salvos', 'ok'); } }] });
       }
       var star = U.star(curItem);
       page.appendChild(h('div', { class: 'row wrap' },
-        U.btn('Salvar layout', { icon: 'star', onClick: function () { J.saved.add(curItem()); J.history.add(curItem()); star.paint(); J.toast('Layout salvo em Meus salvos', 'ok'); } }),
+        U.btn('Salvar layout', { icon: 'star', onClick: confirmSave }),
         U.copyBtn('Copiar instruções', function () { J.history.add(curItem()); return E.hudInstructions({ b: cfg.b }, dev ? dev.name : ''); }, { kind: 'ghost', msg: 'Instruções copiadas' }),
         star.el));
       page.appendChild(h('div', { class: 'mt2' }, U.fold('Como aplicar no Free Fire', h('ol', { class: 'steps' },

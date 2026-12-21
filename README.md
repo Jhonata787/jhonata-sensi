@@ -2,7 +2,8 @@
 
 App web (PWA) para Free Fire e outros jogos de tiro no celular.
 
-- Gerador de sensibilidade **só para Free Fire**, na escala **0 a 200**, calculado por modelo de aparelho (mais de 1.000 modelos), com Rankeada, X1 e todos os modos, e tela de processamento própria
+- Gerador de sensibilidade **só para Free Fire**, na escala **0 a 200**, calculado por modelo de aparelho (mais de 1.000 modelos), com cinco **modos de geração** (Capa, Precisão, Agressivo, Ranqueada, X1), tela de processamento própria, DPI e estilo de jogo como fatores extras
+- **Calibrar minha sensi** (6 perguntas, no máximo 3 ajustes por rodada), **Comparar sensi**, **Minhas sensibilidades** (favoritas com nome, histórico, recuperar), **Evolução da sensi** (5 avaliações), **Configuração de DPI**, **Meu estilo de jogo** e **Guia de capa**
 - Editor do botão de tiro com prévia, arrastar, teste de toque e recomendação por tamanho de tela
 - Regedit: comandos de ajuste com backup, DESATIVAR e RESET TOTAL (copiar código, Brevent, ADB)
 - Códigos Brevent, Celular liso, Full Vermelho, Otimização, Meus salvos, Histórico, Configurações
@@ -110,6 +111,17 @@ A tela de processamento mostra as 9 etapas reais do cálculo. A conta em si term
 **Modo de teste dentro de outras páginas:** abrir o app dentro de outra página (iframe) não permite instalar nem usar o modo offline.
 
 ---
+
+## 6b. Atualização 2.0 (mega atualização): como funciona e limites
+
+- **Modos de geração:** cada modo muda a conta (deslocamento por campo, folga do Ponto Vermelho, proporção das miras, peso dos fatores do aparelho, teto de segurança e uma regra final própria). Não são só nomes diferentes. Sem escolher modo, o motor dá exatamente os números da versão anterior (testado em 1.476 casos).
+- **DPI:** é só um fator pequeno e estimado (no máximo ±4 pontos na Geral). O app não sabe como o seu aparelho trata o DPI, **não altera o DPI** e não executa comandos. DPI não é a sensibilidade do jogo e não garante capa.
+- **Estilo de jogo (dedos e hábitos) e calibração pessoal:** ajustes pequenos e estimados, sempre mostrados em "Como chegamos nesses valores".
+- **Comparar:** não compara sensibilidades de escalas diferentes (a antiga era 0–100). Gere de novo a antiga para comparar.
+- **HUD:** continua sendo prévia. Agora dá para arrastar também os blocos demonstrativos (mini-mapa, joystick etc.) e restaurar. O app não altera o HUD do jogo.
+- **Dados antigos:** nada é apagado nem convertido. Os campos novos (nome, favorita, avaliações, DPI, estilo, calibração) são guardados à parte e entram na cópia de segurança.
+- **Testes:** `node tests/regress.js` (motor) e `node tests/e2e.js` (Chrome, precisa do Playwright e do Chrome instalados). O teste no Chrome foi feito em 320, 360 e 412 px de largura. **Não foi testado em celular real.**
+- Corrigido: `tools/atualizar-cache.py` ignorava a pasta `js/tools/`; agora ela entra no cache offline.
 
 ## 7. Licenças
 

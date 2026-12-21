@@ -5,26 +5,35 @@
 
   var GROUPS = [
     { g: 'Sensibilidade', items: [
-      { n: '01', href: 'sensi', icon: 'crosshair', t: 'Gerador de sensibilidade', d: 'Escolha o celular e gere Geral, Ponto Vermelho, miras e olhadinha.', hero: true },
-      { n: '02', href: 'sensi?modo=ranked', icon: 'rank', t: 'Sensibilidade para Rankeada', d: 'Subir capa, movimentação rápida, curta distância.' },
-      { n: '03', href: 'sensi?modo=x1', icon: 'duel', t: 'Sensibilidade para X1', d: 'Puxadas rápidas, capa no X1, combates próximos.' },
-      { n: '04', href: 'sensi?modo=all', icon: 'modes', t: 'Todos os modos', d: 'Battle Royale, Contra Squad, Casual e mais.' }
+      { href: 'sensi', icon: 'crosshair', t: 'Gerar sensibilidade', d: 'Escolha o celular e o modo (Capa, Precisão, Agressivo, Ranqueada, X1).', hero: true },
+      { href: 'calibrar', icon: 'sliders', t: 'Calibrar minha sensi', d: 'Responda 6 perguntas e receba poucos ajustes por rodada.' },
+      { href: 'comparar', icon: 'compare', t: 'Comparar sensi', d: 'Duas configurações lado a lado: o que subiu e o que desceu.' },
+      { href: 'minhas', icon: 'star', t: 'Minhas sensibilidades', d: 'Histórico, favoritas com nome e recuperação de antigas.' },
+      { href: 'evolucao', icon: 'history', t: 'Evolução da sensi', d: 'Avalie capa, controle, precisão, velocidade e conforto.' },
+      { href: 'dpi', icon: 'phone', t: 'Configuração de DPI', d: 'Informe seu DPI como fator extra. Não é a sensibilidade do jogo.' },
+      { href: 'estilo', icon: 'fire', t: 'Meu estilo de jogo', d: 'Dedos e hábitos de jogo para personalizar a conta.' },
+      { href: 'guia', icon: 'info', t: 'Guia de capa', d: 'Como testar, identificar sensi alta ou baixa e ajustar.' }
     ] },
     { g: 'Controles', items: [
-      { n: '05', href: 'hud', icon: 'fire', t: 'Criador de botão de tiro', d: 'Prévia do HUD: arraste, redimensione e teste a posição.' }
+      { href: 'hud', icon: 'fire', t: 'Personalizar HUD', d: 'Prévia do HUD: arraste o tiro e outros elementos, redimensione e restaure.' }
+    ] },
+    { g: 'Atalhos por modo de jogo', items: [
+      { href: 'sensi?modo=ranked', icon: 'rank', t: 'Sensibilidade para Rankeada', d: 'Subir capa, movimentação rápida, curta distância.' },
+      { href: 'sensi?modo=x1', icon: 'duel', t: 'Sensibilidade para X1', d: 'Puxadas rápidas, capa no X1, combates próximos.' },
+      { href: 'sensi?modo=all', icon: 'modes', t: 'Todos os modos', d: 'Battle Royale, Contra Squad, Casual e mais.' }
     ] },
     { g: 'Sistema', items: [
-      { n: '06', href: 'regedit', icon: 'terminal', t: 'Regedit', d: 'Comandos por aparelho: fluidez, animações, perfis e reset total.', blue: true },
-      { n: '07', href: 'brevent', icon: 'terminal', t: 'Gerador de códigos Brevent', d: 'Biblioteca de comandos por categoria, com risco e compatibilidade.', blue: true },
-      { n: '08', href: 'liso', icon: 'bolt', t: 'Deixar meu celular liso', d: 'Fluidez, animações, segundo plano e jogos em poucos passos.', blue: true },
-      { n: '09', href: 'otimizar', icon: 'chip', t: 'Otimização de celular', d: 'Analise o aparelho e veja recomendações reais.' }
+      { href: 'regedit', icon: 'terminal', t: 'Regedit', d: 'Comandos por aparelho: fluidez, animações, perfis e reset total.', blue: true },
+      { href: 'brevent', icon: 'terminal', t: 'Gerador de códigos Brevent', d: 'Biblioteca de comandos por categoria, com risco e compatibilidade.', blue: true },
+      { href: 'liso', icon: 'bolt', t: 'Deixar meu celular liso', d: 'Fluidez, animações, segundo plano e jogos em poucos passos.', blue: true },
+      { href: 'otimizar', icon: 'chip', t: 'Otimização de celular', d: 'Analise o aparelho e veja recomendações reais.' }
     ] },
     { g: 'Perfis', items: [
-      { n: '10', href: 'fullred', icon: 'reddot', t: 'Full Vermelho', d: 'Cinco perfis com sensibilidade, mira, visual e dicas de capa.' }
+      { href: 'fullred', icon: 'reddot', t: 'Full Vermelho', d: 'Cinco perfis com sensibilidade, mira, visual e dicas de capa.' }
     ] },
     { g: 'App', items: [
-      { n: '11', href: 'config', icon: 'gear', t: 'Configurações', d: 'Tema, animações, favoritos, instalação e privacidade.' },
-      { n: '12', href: 'sobre', icon: 'info', t: 'Sobre', d: 'Versão, limites do app e créditos.' }
+      { href: 'config', icon: 'gear', t: 'Configurações', d: 'Tema, animações, favoritos, instalação e privacidade.' },
+      { href: 'sobre', icon: 'info', t: 'Sobre', d: 'Versão, limites do app e créditos.' }
     ] }
   ];
 
@@ -40,7 +49,7 @@
     return h('a', { class: 'hero brk', href: '#/' + it.href },
       h('span', { class: 'hero-mark', 'aria-hidden': 'true' }),
       h('div', { class: 'kicker' }, h('b', null, it.n + ' · '), 'Ferramenta principal'),
-      h('h3', { class: 'hero-t' }, 'Gerador de ', h('em', null, 'sensibilidade')),
+      h('h3', { class: 'hero-t' }, 'Gerar ', h('em', null, 'sensibilidade')),
       h('p', { class: 'lead' }, it.d),
       st ? h('p', { class: 'hero-dev' }, J.icon('phone', 's'), 'Último aparelho: ', h('b', null, st.name)) : null,
       h('span', { class: 'btn block mt2', role: 'presentation' }, J.icon('crosshair', 's'), h('span', { class: 't' }, 'Abrir gerador')));
@@ -70,9 +79,10 @@
         h('div', { class: 'kicker' }, h('b', null, '■ '), 'Painel'),
         h('h2', { class: 'h-page' }, 'O que vamos ', h('em', null, 'calibrar'), ' hoje?')));
       var off = installStrip(page);
+      var num = 0;
       GROUPS.forEach(function (g) {
         var box = h('section', { class: 'mgroup' }, h('div', { class: 'mgroup-t' }, g.g));
-        g.items.forEach(function (it) { box.appendChild(it.hero ? hero(it) : row(it)); });
+        g.items.forEach(function (it) { it.n = (++num < 10 ? '0' : '') + num; box.appendChild(it.hero ? hero(it) : row(it)); });
         page.appendChild(box);
       });
       page.appendChild(h('p', { class: 'note dim mt3 center-t' }, 'Os valores são pontos de partida estimados. Teste no treino e ajuste.'));
