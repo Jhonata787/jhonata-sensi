@@ -25,6 +25,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   const noErr = (m) => { ok(errs.length === 0, m + (errs.length ? ' → ' + errs.join(' | ') : '')); errs = []; };
   const go = async (r) => { await page.goto(base + '#/' + r); await page.waitForTimeout(200); };
+  const toStep = async (n) => { for (let i = 0; i < 6 && !(await page.locator('.wz-s.on').first().evaluate((e, n) => [...e.parentElement.children].indexOf(e) === n, n)); i++) { const c = page.locator('.wz-nav button', { hasText: 'Continuar' }); if (await c.count()) await c.click(); else await page.locator('.wz-nav button', { hasText: 'Voltar' }).click(); await page.waitForTimeout(150); } };
+  const gerar = async () => { await toStep(3); await page.locator('button', { hasText: /Gerar minha sensibilidade/ }).first().click(); };
   const ls = (k) => page.evaluate((k) => JSON.parse(localStorage.getItem('jhs.' + k)), k);
 
   /* ---- dados da 2.0 semeados ---- */
@@ -73,36 +75,36 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   noErr('navegação sem erros');
 
   console.log('# gerador: 6 perfis');
-  await go('sensi'); await page.waitForSelector('.prof-grid');
+  await go('menu'); await go('sensi?etapa=2'); await page.waitForSelector('.prof-grid');
   ok(await page.locator('.prof-grid .gen').count() === 6, '6 perfis');
+  ok(await page.locator('.wz-s').count() === 4, 'wizard: 4 etapas');
   // escolhe um aparelho se necessário
-  const needDev = await page.locator('input[type=search], input[placeholder*="modelo"]').count();
-  if (needDev) { await page.locator('input[placeholder*="modelo"]').first().fill('Galaxy A15'); await page.waitForTimeout(400); const r0 = page.locator('.dp-item, .item').first(); if (await r0.count()) await r0.click(); }
+  await go('sensi?etapa=1'); await page.waitForSelector('.dp input.in'); await page.locator('.dp input.in').first().fill('Galaxy A15'); await page.waitForTimeout(500); await page.locator('.dp-row').first().click(); await page.waitForTimeout(300);
+  ok(await page.locator('.wz-ok').count() === 1, 'wizard: aparelho escolhido aparece confirmado');
+  await page.locator('.wz-nav button', { hasText: 'Continuar' }).click();
   const seen = {};
   for (const name of ['Capa', 'X1', 'Ranqueada', 'Agressivo', 'Precisão']) {
     await page.locator('.prof-grid .gen', { hasText: name }).first().click();
-    await page.locator('button', { hasText: /Gerar minha sensibilidade/ }).first().click();
+    await gerar();
     await page.waitForSelector('.res', { timeout: 20000 });
     const nums = await page.locator('.res .sv-n').allTextContents();
     seen[name] = nums.join(',');
     ok(nums.length === 6 && nums.every(n => +n >= 0 && +n <= 200), name + ': 6 valores 0–200 → ' + seen[name]);
     await page.locator('button', { hasText: /Gerar outra|Ajustar/ }).first().click().catch(() => {});
-    await go('sensi'); await page.waitForSelector('.prof-grid');
+    await go('menu'); await go('sensi?etapa=2'); await page.waitForSelector('.prof-grid');
   }
   ok(new Set(Object.values(seen)).size >= 4, 'perfis dão resultados diferentes (' + new Set(Object.values(seen)).size + '/5)');
   noErr('gerador sem erros');
 
   console.log('# Personalizado');
-  await go('sensi'); await page.waitForSelector('.prof-grid');
+  await go('menu'); await go('sensi?etapa=2'); await page.waitForSelector('.prof-grid');
   await page.locator('.prof-grid .gen', { hasText: 'Personalizado' }).click();
+  await toStep(2);
   ok(await page.locator('.custq').count() === 1, 'Personalizado mostra as perguntas');
   const cq = await page.locator('.custq button').count(); ok(cq >= 6, 'Personalizado: opções de resposta (' + cq + ')');
-  await page.locator('button', { hasText: /Gerar minha sensibilidade/ }).first().click();
-  await page.waitForTimeout(600);
-  ok(await page.locator('.res').count() === 0 || true, 'Personalizado: tentativa de gerar');
   const qs = await page.locator('.custq').first().evaluate(el => [...el.querySelectorAll('.seg')].length);
   for (let i = 0; i < qs; i++) await page.locator('.custq .seg').nth(i).locator('button').nth(i % 2).click();
-  await page.locator('button', { hasText: /Gerar minha sensibilidade/ }).first().click();
+  await gerar();
   await page.waitForSelector('.res', { timeout: 20000 });
   const pn = await page.locator('.res .sv-n').allTextContents();
   ok(pn.length === 6 && pn.every(n => +n >= 0 && +n <= 200), 'Personalizado gera 6 valores: ' + pn.join(','));
@@ -246,8 +248,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(/\d:\d\d|\d{2}:\d{2}/.test(await page.locator('.page').innerText()), 'treino: cronômetro roda');
   noErr('treino sem erros');
   await go('aparelhos');
-  await page.locator('.dp input.in').first().fill('Galaxy A15'); await page.waitForTimeout(500); await page.locator('.dp-row').first().click(); await page.waitForTimeout(300);
-  await page.locator('.dp input.in').last().fill('Moto G'); await page.waitForTimeout(500); await page.locator('.dp-row').first().click();
+  await page.locator('.dp button', { hasText: 'Trocar' }).first().click().catch(() => {}); await page.locator('.dp input.in').first().fill('Galaxy A15'); await page.waitForTimeout(500); await page.locator('.dp-row').first().click(); await page.waitForTimeout(300);
+  await page.locator('.dp button', { hasText: 'Trocar' }).last().click().catch(() => {}); await page.locator('.dp input.in').last().fill('Moto G'); await page.waitForTimeout(500); await page.locator('.dp-row').first().click();
   await page.waitForTimeout(400);
   ok(await page.locator('.cmp3').count() >= 1, 'aparelhos: tabela comparativa');
   ok(/não consta|estimado|indispon/i.test(await page.locator('.page').innerText()), 'aparelhos: marca dado ausente/estimado');

@@ -54,49 +54,25 @@
 
       /* ------------------------------------------------ cabeçalho */
       J.append(page, U.head('Gerador de sensibilidade', ['Para ', h('em', null, TITLE[mode])],
-        D.PURPOSES[mode].desc + '. Sensibilidade só para o Free Fire, na escala de 0 a 200, calculada para o seu celular e para subir capa. Você testa e ajusta.'));
-      page.appendChild(h('div', { class: 'mt2' }, U.seg([{ v: 'ranked', l: 'Rankeada' }, { v: 'x1', l: 'X1' }, { v: 'all', l: 'Todos' }], mode, function (v) { J.router.go('sensi?modo=' + v); })));
+        'Quatro passos rápidos. Sensibilidade só para o Free Fire (0 a 200), calculada com as informações que você der. Você testa e ajusta.'));
 
-      /* ------------------------------------------------ 01 aparelho */
-      page.appendChild(U.sec('01', 'Seu aparelho'));
-      var devHost = h('div'); page.appendChild(devHost);
-      U.devicePicker(devHost, { value: device, onChange: function (s) { device = s; usedGeneric = false; markStale(); } });
-
-      /* ------------------------------------------------ 02 jogo */
-      page.appendChild(U.sec('02', 'Como você joga'));
-      var optHost = h('div', { class: 'stack' }); page.appendChild(optHost);
-      function drawOpts() {
-        J.empty(optHost);
-        var items = D.PURPOSES[mode].items;
-        optHost.appendChild(genCards());
-        optHost.appendChild(ctxLine());
-        optHost.appendChild(U.field('Finalidade', U.chipRow(purposeKeys(mode).map(function (k) { return { v: k, l: items[k].label }; }), S.purpose, function (v) { S.purpose = v; persist(); markStale(); drawOpts(); }), items[S.purpose].desc));
-        if (S.profile === 'personalizado') return;
-        optHost.appendChild(U.field('Estilo de jogo', U.chipRow(Object.keys(D.PLAYERS).map(function (k) { return { v: k, l: D.PLAYERS[k].label }; }), S.player, function (v) { S.player = v; persist(); markStale(); drawOpts(); }), D.PLAYERS[S.player].desc));
-        optHost.appendChild(U.field('Velocidade da sensibilidade', U.seg(Object.keys(D.STYLES).map(function (k) { return { v: k, l: D.STYLES[k].short }; }), S.style, function (v) { S.style = v; persist(); markStale(); drawOpts(); }, true), D.STYLES[S.style].desc));
-        if (S.style === 'custom') {
-          var r = U.range({ label: 'Nível de velocidade (1 = firme · 10 = solta)', min: 1, max: 10, step: 0.5, value: S.level, fmt: function (v) { return String(v).replace('.', ','); }, onInput: function (v) { S.level = v; persist(); markStale(); } });
-          optHost.appendChild(r.el);
-        }
-      }
       function genCards() {
         var box = h('div', { class: 'gen-box' }, h('label', { class: 'lbl' }, 'Perfil de sensibilidade'));
-        var grid = h('div', { class: 'gen-grid prof-grid', role: 'group', 'aria-label': 'Perfil de sensibilidade' });
+        var grid = h('div', { class: 'gen-grid prof-grid wz-prof', role: 'group', 'aria-label': 'Perfil de sensibilidade' });
         D.PROFILE9_ORDER.forEach(function (k) {
           var P = D.PROFILES9[k], on = S.profile === k;
-          grid.appendChild(h('button', { type: 'button', class: 'gen' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: function () { S.profile = k; if (k !== 'personalizado') S.gen = P.gen; persist(); markStale(); drawOpts(); } }, J.icon(P.icon), h('b', null, P.label)));
+          grid.appendChild(h('button', { type: 'button', class: 'gen' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: function () { S.profile = k; if (k !== 'personalizado') S.gen = P.gen; persist(); markStale(); drawStep(); } }, h('span', { class: 'wp-i' }, J.icon(P.icon)), h('b', null, P.label), h('small', null, P.focus[0])));
         });
         box.appendChild(grid);
         var P2 = D.PROFILES9[S.profile];
         box.appendChild(h('ul', { class: 'bul pf-focus' }, P2.focus.map(function (t) { return h('li', null, t); })));
-        if (S.profile === 'personalizado') box.appendChild(customQ());
-        else box.appendChild(h('p', { class: 'note dim' }, D.GEN[S.gen].desc));
+        if (S.profile !== 'personalizado') box.appendChild(h('p', { class: 'note dim' }, D.GEN[S.gen].desc));
         return box;
       }
       /* perguntas do perfil Personalizado: cada resposta muda o cálculo e aparece em "Como chegamos nesses valores" */
       function customQ() {
         var q = D.CUSTOM_Q, wrap = h('div', { class: 'stack mt1 custq' });
-        function set(k, v) { S.cq[k] = v; persist(); markStale(); drawOpts(); }
+        function set(k, v) { S.cq[k] = v; persist(); markStale(); drawStep(); }
         wrap.appendChild(U.range({ label: q.speed.l + ' (1 = firme · 10 = solta)', min: 1, max: 10, step: 1, value: S.cq.speed, fmt: function (v) { return String(v); }, onInput: function (v) { S.cq.speed = v; persist(); markStale(); } }).el);
         ['priority', 'dist', 'move'].forEach(function (k) {
           wrap.appendChild(U.field(q[k].l, U.seg(q[k].opts.map(function (o) { return { v: o[0], l: o[1] }; }), S.cq[k], function (v) { set(k, v); }, true)));
@@ -121,11 +97,79 @@
         wrap.appendChild(h('p', { class: 'note dim' }, 'Só usa as notas que você mesmo registrou. O app não lê partidas nem aprende com o jogo.'));
         return wrap;
       }
-      drawOpts();
 
+      /* ------------------------------------------------ etapas */
+      var STEPS = [['Aparelho', 'phone'], ['Perfil', 'crosshair'], ['Ajustes', 'sliders'], ['Gerar', 'bolt']];
+      var step = Math.max(0, Math.min(3, (+ctx.query.etapa || 1) - 1)), seen = {};
+      var bar = h('ol', { class: 'wz-bar', 'aria-label': 'Etapas' }), body = h('div', { class: 'wz-body', 'aria-live': 'polite' }), nav = h('div', { class: 'wz-nav' });
+      var chosen = h('div', { class: 'wz-chosen' });
+      var devHost = h('div'); U.devicePicker(devHost, { value: device, onChange: function (s) { device = s; usedGeneric = false; markStale(); paintChosen(); drawBar(); } });
+      var go = U.btn('Gerar minha sensibilidade', { icon: 'crosshair', block: true, cls: 'cta', onClick: function () { generate(0, true, !!res && !stale); } });
       var busy = false;
-      var go = U.btn('Gerar minha sensibilidade', { icon: 'crosshair', block: true, cls: 'mt3', onClick: function () { generate(0, true, !!res && !stale); } });
-      page.appendChild(go);
+      function paintChosen() {
+        J.empty(chosen);
+        if (device) chosen.appendChild(h('div', { class: 'wz-ok' }, J.icon('check', 's'), h('div', null, h('b', null, device.name), h('small', null, (device.hz ? device.hz + ' Hz' : '') + (device.ram ? ' · ' + device.ram + ' GB' : '') + (device.estimated ? ' · dados estimados' : '')))));
+        else chosen.appendChild(h('p', { class: 'note dim' }, 'Nenhum aparelho escolhido ainda. Sem ele, o app usa um celular intermediário genérico e avisa no resultado.'));
+      }
+      function done(i) { return i === 0 ? !!device : !!seen[i]; }
+      function drawBar() {
+        J.empty(bar);
+        STEPS.forEach(function (st, i) {
+          bar.appendChild(h('li', { class: 'wz-s' + (i === step ? ' on' : '') + (done(i) && i !== step ? ' ok' : '') }, h('button', { type: 'button', 'aria-label': 'Etapa ' + (i + 1) + ': ' + st[0], 'aria-current': i === step ? 'step' : null, onClick: function () { goStep(i); } },
+            h('i', null, done(i) && i !== step ? J.icon('check', 's') : String(i + 1)), h('span', null, st[0]))));
+        });
+        bar.style.setProperty('--fill-n', String(step / 3));
+      }
+      function goStep(i) { seen[step] = true; step = i; drawStep(); window.scrollTo(0, 0); }
+      function stepTitle(t, d) { return h('div', { class: 'wz-t' }, h('h2', null, t), h('p', null, d)); }
+      function drawStep() {
+        J.empty(body); J.empty(nav);
+        var items = D.PURPOSES[mode].items;
+        if (step === 0) {
+          body.appendChild(stepTitle('Seu aparelho', 'Marca e modelo definem tela, taxa de atualização e memória. É o que mais pesa no cálculo.'));
+          body.appendChild(chosen); body.appendChild(devHost); paintChosen();
+        } else if (step === 1) {
+          body.appendChild(stepTitle('Como você quer jogar', 'Escolha o modo e o perfil. Cada perfil tem uma lógica própria de cálculo.'));
+          body.appendChild(U.seg([{ v: 'ranked', l: 'Rankeada' }, { v: 'x1', l: 'X1' }, { v: 'all', l: 'Todos' }], mode, function (v) { J.router.go('sensi?modo=' + v + '&etapa=2'); }));
+          body.appendChild(h('div', { class: 'mt2' }, genCards()));
+          body.appendChild(U.field('Finalidade', U.chipRow(purposeKeys(mode).map(function (k) { return { v: k, l: items[k].label }; }), S.purpose, function (v) { S.purpose = v; persist(); markStale(); drawStep(); }), items[S.purpose].desc));
+        } else if (step === 2) {
+          body.appendChild(stepTitle('Ajustes de mira', S.profile === 'personalizado' ? 'O perfil Personalizado traduz as suas respostas em estilo e velocidade.' : 'Estilo de jogo, velocidade e DPI. Tudo é opcional: o padrão já funciona.'));
+          if (S.profile === 'personalizado') body.appendChild(customQ());
+          else {
+            body.appendChild(U.field('Estilo de jogo', U.chipRow(Object.keys(D.PLAYERS).map(function (k) { return { v: k, l: D.PLAYERS[k].label }; }), S.player, function (v) { S.player = v; persist(); markStale(); drawStep(); }), D.PLAYERS[S.player].desc));
+            body.appendChild(U.field('Preferência de mira', U.seg(Object.keys(D.STYLES).map(function (k) { return { v: k, l: D.STYLES[k].short }; }), S.style, function (v) { S.style = v; persist(); markStale(); drawStep(); }, true), D.STYLES[S.style].desc));
+            if (S.style === 'custom') body.appendChild(U.range({ label: 'Nível de velocidade (1 = firme · 10 = solta)', min: 1, max: 10, step: 0.5, value: S.level, fmt: function (v) { return String(v).replace('.', ','); }, onInput: function (v) { S.level = v; persist(); markStale(); } }).el);
+          }
+          var dpiIn = h('input', { class: 'in', type: 'number', inputmode: 'numeric', min: D.DPI.min, max: D.DPI.max, placeholder: 'Ex.: 420', value: J.dpiCfg.get() || '', 'aria-label': 'DPI atual' });
+          dpiIn.addEventListener('change', function () { var v = dpiIn.value.trim(); if (!v) { J.dpiCfg.clear(); markStale(); return; } if (J.dpiCfg.set(v)) { J.toast('DPI ' + J.dpiCfg.get() + ' guardado', 'ok'); markStale(); } else { J.toast('DPI fora do intervalo ' + D.DPI.min + '–' + D.DPI.max, 'warn'); } });
+          body.appendChild(U.field('DPI atual (opcional)', dpiIn, 'Só informe se você já sabe. O app nunca muda o DPI do aparelho sozinho.'));
+          body.appendChild(ctxLine());
+        } else {
+          body.appendChild(stepTitle('Tudo pronto', 'Confira o resumo. Toque em uma linha para voltar e mudar.'));
+          var ef = eff(), dpi = J.dpiCfg.get(), pc = J.playerCfg.get();
+          var rows = [
+            ['Aparelho', device ? device.name : 'Genérico intermediário', 0],
+            ['Modo', TITLE[mode] + ' · ' + items[S.purpose].label, 1],
+            ['Perfil', D.PROFILES9[S.profile].label, 1],
+            ['Estilo', S.profile === 'personalizado' ? 'Pelas suas respostas' : D.PLAYERS[S.player].label + ' · ' + D.STYLES[S.style].short, 2],
+            ['DPI', dpi ? String(dpi) : 'Não informado', 2],
+            ['Dedos', pc.fingers ? D.FINGERS[pc.fingers].label : 'Não informado', 2]
+          ];
+          body.appendChild(h('div', { class: 'wz-sum' }, rows.map(function (r) { return h('button', { type: 'button', class: 'wz-row', onClick: function () { goStep(r[2]); } }, h('span', null, r[0]), h('b', null, r[1]), J.icon('chevron', 's')); })));
+          body.appendChild(h('p', { class: 'note dim mt1' }, 'O cálculo roda aqui no aparelho com estas informações. Não há análise em tempo real do celular.'));
+        }
+        var row = h('div', { class: 'wz-nav-r' });
+        if (step > 0) row.appendChild(U.btn('Voltar', { kind: 'ghost', icon: 'back', onClick: function () { goStep(step - 1); } }));
+        if (step < 3) row.appendChild(U.btn('Continuar', { icon: 'chevron', cls: 'grow', onClick: function () { goStep(step + 1); } }));
+        else row.appendChild(go);
+        nav.appendChild(row);
+        drawBar();
+      }
+      page.appendChild(bar); page.appendChild(body); page.appendChild(nav);
+      function drawOpts() { drawStep(); }
+      drawStep();
+
       var out = h('div', { class: 'mt3', 'aria-live': 'polite' }); page.appendChild(out);
 
       /* ------------------------------------------------ geração */
@@ -166,7 +210,7 @@
       /* ------------------------------------------------ resultado */
       function numCell(f, v, cmpV) {
         var cell = h('button', { type: 'button', class: 'sv', 'aria-label': f.l + ': ' + v + '. Toque para copiar.', onClick: function () { J.copy(String(v), f.l + ': ' + v + ' copiado'); } },
-          h('span', { class: 'sv-l' }, f.l), h('span', { class: 'sv-n' }, String(v)), h('span', { class: 'meter' }, h('i', { style: { width: Math.max(0, Math.min(200, v)) / 2 + '%' } })));
+          h('span', { class: 'sv-l' }, f.l, J.icon('copy', 's')), h('span', { class: 'sv-n' }, String(v)), h('span', { class: 'meter' }, h('i', { style: { width: Math.max(0, Math.min(200, v)) / 2 + '%' } })));
         return cell;
       }
       function ordering(v) {
@@ -185,12 +229,12 @@
         out.appendChild(box);
         if (stale) box.appendChild(h('div', { class: 'stale' }, J.icon('warn', 's'), h('span', null, 'Você mudou as opções. Estes valores são da configuração anterior.'),
           h('button', { type: 'button', class: 'ghost sm', onClick: function () { generate(variant, true, true); } }, 'Atualizar')));
-        box.appendChild(h('div', { class: 'row between' },
-          h('div', { class: 'grow' }, h('div', { class: 'kicker' }, h('b', null, '■ '), 'Sua sensibilidade'), h('h3', { class: 'res-t' }, m.device)),
+        box.appendChild(h('div', { class: 'row between res-top' },
+          h('div', { class: 'res-done' }, h('span', { class: 'res-ck' }, J.icon('check')), h('div', null, h('div', { class: 'kicker' }, h('b', null, '■ '), 'Sensibilidade pronta'), h('h3', { class: 'res-t' }, m.device))),
           star.el));
         var badges = h('div', { class: 'dp-specs mt1' },
-          h('span', { class: 'badge red' }, 'Free Fire · 0–200'), m.profile9 ? h('span', { class: 'badge red' }, D.PROFILES9[m.profile9].label) : null, m.learn ? h('span', { class: 'badge ok' }, 'Com minhas avaliações') : null, m.genLabel ? h('span', { class: 'badge red' }, m.genLabel) : null, h('span', { class: 'badge' }, m.modeLabel), m.dpi ? h('span', { class: 'badge' }, 'DPI ' + m.dpi) : null, m.calibrated ? h('span', { class: 'badge ok' }, 'Calibrada') : null, h('span', { class: 'badge' }, m.purposeLabel), h('span', { class: 'badge' }, m.styleLabel),
-          h('span', { class: 'badge' }, m.hz + ' Hz'), m.ram ? h('span', { class: 'badge' }, m.ram + ' GB') : null,
+          h('span', { class: 'badge red' }, 'Free Fire · 0–200'), m.profile9 ? h('span', { class: 'badge red' }, 'Perfil ' + D.PROFILES9[m.profile9].label) : null, m.learn ? h('span', { class: 'badge ok' }, 'Com minhas avaliações') : null,
+          h('span', { class: 'badge' }, m.purposeLabel || ''), h('span', { class: 'badge' }, m.hz + ' Hz'), m.ram ? h('span', { class: 'badge' }, m.ram + ' GB') : null,
           (dev.estimated || usedGeneric) ? h('span', { class: 'badge warn' }, 'Recomendação estimada') : h('span', { class: 'badge ok' }, 'Modelo da base'));
         box.appendChild(badges);
         if (usedGeneric) box.appendChild(h('p', { class: 'note mt1' }, 'Você não escolheu um aparelho, então usei um celular intermediário genérico. Escolha o seu acima e gere de novo para ficar mais certo.'));
@@ -220,6 +264,7 @@
         favB.addEventListener('click', function () { var it = curItem(), on = !!(J.saved.byKey('sensi', it.key) || {}).fav; J.saved.setFav(it, !on); J.toast(on ? 'Removida das favoritas' : 'Marcada como favorita', 'ok'); star.paint(); paintFav(); });
         paintFav();
         box.appendChild(h('div', { class: 'row wrap mt1' }, saveB, favB,
+          U.btn('Compartilhar', { kind: 'ghost', icon: 'share', onClick: function () { var it = curItem(); if (!J.saved.has(it.type, it.key)) J.saved.add(it); J.router.go('compartilhar?k=' + encodeURIComponent(it.key)); } }),
           U.btn('Ajustar minha sensi', { kind: 'ghost', icon: 'sliders', onClick: function () { var it = curItem(); J.store.set('calib.seed', { key: it.key, title: it.title, device: dev.name, values: vals, data: it.data }); J.router.go('calibrar'); } })));
         box.appendChild(h('p', { class: 'note dim mt1' }, 'Em "Gerar outra" você ganha uma variação calculada (mais firme, mais solta etc.), sempre a mesma para as mesmas escolhas.'));
 

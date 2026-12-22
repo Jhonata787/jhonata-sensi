@@ -150,18 +150,28 @@
     render: function (page) {
       var prof = J.store.get('profile9', {}) || {}, st = E.lastState(), ls = lastSensi();
       var name = (prof.name || '').trim();
-      var hero = h('section', { class: 'home-hero brk' },
-        h('div', { class: 'hh-top' },
-          h('img', { src: 'images/logo.png', alt: '', width: 44, height: 44 }),
-          h('div', { class: 'grow' }, h('div', { class: 'hh-name' }, 'JHÔNATA ', h('em', null, 'SENSI'), h('i', { class: 'v9chip big' }, '9.0')), h('small', null, 'Plataforma para jogadores de Free Fire'))),
-        h('h2', { class: 'hh-hi' }, greeting() + (name ? ', ' : '.'), name ? h('em', null, name + '.') : null),
-        h('p', { class: 'hh-sub' }, st ? [J.icon('phone', 's'), ' ', h('b', null, st.name), ' · ' + st.hz + ' Hz'] : 'Escolha seu aparelho no gerador para começar.'),
-        h('a', { class: 'btn block mt2', href: '#/sensi' }, J.icon('crosshair', 's'), h('span', { class: 't' }, 'Gerar sensibilidade')),
-        h('div', { class: 'hh-stats' },
-          h('span', null, h('b', { class: 'mono' }, String(J.stats.get('gen'))), 'geradas'),
-          h('span', null, h('b', { class: 'mono' }, String(J.saved.byType('sensi').length)), 'salvas'),
-          h('span', null, h('b', { class: 'mono' }, String(J.store.get('calib.log', []).length)), 'calibrações')));
+      var ver = String(J.VERSION || '').split('.').slice(0, 2).join('.');
+      var nSaved = J.saved.byType('sensi').length, nFav = J.saved.byType('sensi').filter(function (x) { return x.fav; }).length, nGen = J.stats.get('gen');
+      var lastP = (J.store.get('sensi.last', {}) || {}).profile, lastPL = lastP && D.PROFILES9[lastP] ? D.PROFILES9[lastP].label : '';
+      var reticle = '<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt-o" cx="60" cy="60" r="54"/><circle class="rt-m" cx="60" cy="60" r="38"/><circle class="rt-i" cx="60" cy="60" r="5"/><path class="rt-x" d="M60 2v26M60 92v26M2 60h26M92 60h26"/></svg>';
+      var hero = h('section', { class: 'home-hero' },
+        h('div', { class: 'kicker' }, h('b', null, '■ '), 'Sensibilidade e desempenho para Free Fire'),
+        h('h2', { class: 'hh-hi' }, greeting() + (name ? ', ' : '.'), name ? h('em', null, name + '.') : null));
       page.appendChild(hero);
+      var cta = h('section', { class: 'hm-cta' },
+        h('div', { class: 'hm-ret', html: reticle }),
+        h('div', { class: 'hm-cta-t' },
+          h('span', { class: 'kicker' }, h('b', null, '■ '), 'Gerador principal'),
+          h('h3', null, 'Gere a sua sensibilidade'),
+          h('p', null, st ? [h('b', null, st.name), ' · ' + st.hz + ' Hz. ' + (lastPL ? 'Último perfil: ' + lastPL + '.' : 'Escolha o perfil e gere.')] : 'Escolha seu aparelho, o perfil e receba seis valores de 0 a 200.')),
+        h('a', { class: 'btn block cta', href: '#/sensi' }, J.icon('crosshair', 's'), h('span', { class: 't' }, 'Gerar sensibilidade')),
+        h('div', { class: 'hm-tags' }, ['Capa', 'X1', 'Ranqueada', 'Agressivo', 'Precisão', 'Personalizado'].map(function (t) { return h('span', null, t); })));
+      page.appendChild(cta);
+      page.appendChild(h('div', { class: 'hm-stats stagger' },
+        h('a', { class: 'hm-stat', href: '#/minhas', style: { '--i': 0 } }, J.icon('bookmark'), h('b', { class: 'mono' }, String(nSaved)), h('small', null, nSaved === 1 ? 'configuração salva' : 'configurações salvas')),
+        h('a', { class: 'hm-stat', href: '#/minhas?f=fav', style: { '--i': 1 } }, J.icon('star'), h('b', { class: 'mono' }, String(nFav)), h('small', null, nFav === 1 ? 'favorita' : 'favoritas')),
+        h('a', { class: 'hm-stat' + (st ? ' ok' : ''), href: '#/sensi', style: { '--i': 2 } }, J.icon('phone'), h('b', null, st ? 'Definido' : 'Falta'), h('small', null, 'aparelho')),
+        h('a', { class: 'hm-stat', href: '#/perfil', style: { '--i': 3 } }, J.icon('flag'), h('b', { class: 'mono' }, String(nGen)), h('small', null, nGen === 1 ? 'geração' : 'gerações'))));
       var off = U.installStrip ? U.installStrip(page) : null;
 
       page.appendChild(h('div', { class: 'mgroup-t mt3' }, 'Atalhos'));

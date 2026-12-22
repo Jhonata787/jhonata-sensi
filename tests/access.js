@@ -1,0 +1,30 @@
+/* Testa a estrutura de acesso (preparação do sistema de KEY): nada bloqueia, nada sai para a rede, sem KEY fixa. */
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const mem = {}; let emitted = [], fetched = 0;
+const J = { VERSION: 'test', store: { get: (k, d) => (k in mem ? JSON.parse(mem[k]) : d), set: (k, v) => { mem[k] = JSON.stringify(v); }, remove: (k) => { delete mem[k]; } }, bus: { emit: (n) => emitted.push(n) } };
+const ctx = { JS: J, Date, Promise, JSON, String, Math, setTimeout, clearTimeout, fetch: () => { fetched++; return Promise.reject(new Error('rede')); } };
+ctx.globalThis = ctx; ctx.window = ctx; vm.createContext(ctx);
+for (const f of ['validity', 'messages', 'state', 'client', 'guard']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/access', f + '.js'), 'utf8'), ctx, { filename: f });
+let ok = 0, bad = 0; const t = (c, m) => { if (c) ok++; else { bad++; console.log('FALHA', m); } };
+const A = J.access, V = A.validity, DAY = 864e5, H = 36e5;
+t(V.remaining(0) === null && V.format(null) === 'sem data de validade', 'sem data');
+t(V.remaining(1000, 5000) === 0 && V.isExpired(1000, 5000) && V.format(0) === 'expirada', 'expirada');
+t(V.format(3 * DAY + 4 * H) === '3 dias e 4 h' && V.format(DAY) === '1 dia' && V.format(5 * H + 20 * 6e4) === '5 h 20 min' && V.format(30000) === 'menos de 1 min', 'formatos');
+t(A.state.get().status === 'inactive', 'estado inicial inativo');
+t(A.guard.ENFORCE === false && A.guard.can('qualquer') === true && A.guard.check('x').ok === true, 'guard não bloqueia nada');
+t(['valid', 'invalid', 'expired', 'revoked', 'offline', 'not_configured', 'inactive'].every(k => A.messages.get(k).title), 'mensagens completas');
+t(A.messages.get('xyz').title === A.messages.get('error').title, 'mensagem desconhecida cai em erro');
+(async () => {
+  const r = await A.client.activate('QUALQUER-COISA'); t(r.ok === false && r.code === 'not_configured' && fetched === 0, 'sem endpoint: not_configured e nenhuma chamada de rede');
+  t((await A.client.activate('   ')).code === 'invalid', 'KEY vazia é inválida');
+  t((await A.client.check()).code === 'invalid', 'consulta sem token é inválida');
+  A.config.endpoint = 'http://inseguro.exemplo'; t((await A.client.activate('abc')).code === 'not_configured' && fetched === 0, 'http (sem TLS) é recusado');
+  A.config.endpoint = 'https://exemplo.invalid'; const o = await A.client.activate('abc'); t(o.code === 'offline' && fetched === 1, 'falha de rede vira offline');
+  A.state.setFromServer({ status: 'valid', expiresAt: Date.now() + 2 * DAY, token: 'tok', keyHint: 'ab12' });
+  t(A.state.effective() === 'valid' && emitted.includes('access:changed'), 'estado válido vindo do servidor');
+  t(A.state.effective(Date.now() + 3 * DAY) === 'expired', 'validade vencida vira expirada sem servidor');
+  A.state.clear(); t(A.state.get().status === 'inactive', 'limpar volta a inativo');
+  const src = ['validity', 'messages', 'state', 'client', 'guard'].map(f => fs.readFileSync(path.join(__dirname, '..', 'js/access', f + '.js'), 'utf8')).join('\n');
+  t(!/key\s*[=:]\s*['"][A-Za-z0-9-]{8,}['"]/.test(src), 'nenhuma KEY fixa no código');
+  console.log(bad ? 'FALHAS ' + bad : 'OK access: ' + ok + ' verificações'); process.exit(bad ? 1 : 0);
+})();

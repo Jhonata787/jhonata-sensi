@@ -311,10 +311,10 @@
   }
   J.router.add('compartilhar', {
     title: 'Compartilhar', parent: 'c-conta', tab: 'mais',
-    render: function (page) {
+    render: function (page, ctx) {
       J.append(page, U.head('Mostre sua sensi', ['Compartilhar ', h('em', null, 'sensi')], 'Gere um cartão, uma imagem, um texto ou um QR Code só com os valores. Nenhum dado pessoal sai do app.'));
       var list = X.recs();
-      var S = { rec: list[0] || null, dark: J.settings.get().theme !== 'light', qr: true, model: false, name: '' };
+      var S = { rec: (ctx && ctx.query.k && list.filter(function (r) { return r.key === ctx.query.k; })[0]) || list[0] || null, dark: J.settings.get().theme !== 'light', qr: true, model: false, name: '' };
       if (!list.length) { X.needSensi(page, 'Gere ou salve uma sensibilidade para compartilhar.'); }
       else {
         page.appendChild(U.sec('01', 'Qual sensibilidade?'));
