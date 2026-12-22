@@ -1,12 +1,16 @@
 # JHÔNATA SENSI
 
-App web (PWA) para Free Fire e outros jogos de tiro no celular.
+**Versão 9.0.** App web (PWA) só para Free Fire (escala 0–200).
 
-- Gerador de sensibilidade **só para Free Fire**, na escala **0 a 200**, calculado por modelo de aparelho (mais de 1.000 modelos), com cinco **modos de geração** (Capa, Precisão, Agressivo, Ranqueada, X1), tela de processamento própria, DPI e estilo de jogo como fatores extras
-- **Calibrar minha sensi** (6 perguntas, no máximo 3 ajustes por rodada), **Comparar sensi**, **Minhas sensibilidades** (favoritas com nome, histórico, recuperar), **Evolução da sensi** (5 avaliações), **Configuração de DPI**, **Meu estilo de jogo** e **Guia de capa**
-- Editor do botão de tiro com prévia, arrastar, teste de toque e recomendação por tamanho de tela
-- Regedit: comandos de ajuste com backup, DESATIVAR e RESET TOTAL (copiar código, Brevent, ADB)
-- Códigos Brevent, Celular liso, Full Vermelho, Otimização, Meus salvos, Histórico, Configurações
+- **Sensibilidade:** 6 perfis (Capa, X1, Ranqueada, Agressivo, Precisão, Personalizado) com lógica própria, calibração 9.0 (8 perguntas, antes/depois, histórico), sensi por mira/arma, analisador e assistente local
+- **Laboratório:** SENSI LAB (A/B), teste de toque, comparar aparelhos, treino de capa e editor de HUD (arrastar, redimensionar, modelos de 2 a 5 dedos)
+- **Otimização:** Brevent 9.0 (gera script com confirmação, restaura; leituras coladas pelo usuário), desempenho, FPS manual, saúde do aparelho e conexão (latência até o próprio site)
+- **Conta:** perfil real, backup versionado (mesclar/substituir com confirmação), compartilhar (imagem e QR só com dados de sensi), temas, avisos internos, ajuda e novidades
+- Dados da 2.0 preservados; cópia de segurança automática na migração
+
+Limites honestos: o navegador não executa comandos no Android nem lê o FPS do jogo; o app gera os comandos e você os executa no Brevent/ADB.
+
+Testes: `node tests/v9.js`, `node tests/regress.js`, `node tests/smoke9.js`, `node tests/e2e9.js`.
 
 Não tem servidor, conta, anúncio nem estatística. Tudo fica no armazenamento do próprio navegador.
 

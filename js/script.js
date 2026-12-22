@@ -43,6 +43,7 @@
     prog(6, 'Iniciando');
     var steps = [
       ['Lendo suas configurações', function () { J.settings.apply(); }],
+      ['Conferindo seus dados salvos', function () { if (J.migrate9) J.migrate9(); }],
       ['Preparando a base de aparelhos', function () { J.engine.buildDb(); }],
       ['Carregando fontes', function () { return withTimeout(document.fonts && document.fonts.ready, 1500); }],
       ['Ativando o modo offline', function () { return withTimeout(J.sw.register(), 2600); }]
@@ -55,7 +56,7 @@
       });
     });
     chain.then(function () {
-      prog(92, 'Montando o menu');
+      prog(92, 'Montando o início');
       J.router.start();
       var wait = Math.max(0, MIN - (Date.now() - t0));
       return new Promise(function (r) { setTimeout(r, wait); });

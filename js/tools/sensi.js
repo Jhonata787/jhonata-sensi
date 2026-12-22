@@ -23,16 +23,33 @@
         player: D.PLAYERS[last.player] ? last.player : 'equil',
         level: last.level || 5,
         gen: D.GEN[last.gen] ? last.gen : 'ranqueada',
-        useCal: last.useCal !== false
+        useCal: last.useCal !== false,
+        learn: last.learn === true,
+        cq: Object.assign({ speed: 5, priority: 'equil', dist: 'mista', move: 'equil' }, last.cq || {})
       };
+      S.profile = D.PROFILES9[last.profile] ? last.profile : (D.PROFILE9_ORDER.filter(function (k) { return D.PROFILES9[k].gen === S.gen; })[0] || 'ranqueada');
+      if (S.profile !== 'personalizado') S.gen = D.PROFILES9[S.profile].gen;
       var device = E.lastState(), usedGeneric = false;
       var res = null, vals = null, variant = 0, stale = false, B = null, bVariant = 1;
 
-      function persist() { J.store.set('sensi.last', { mode: mode, purpose: S.purpose, style: S.style, player: S.player, level: S.level, gen: S.gen, useCal: S.useCal }); }
-      function input(v) {
+      function persist() { J.store.set('sensi.last', { mode: mode, purpose: S.purpose, style: S.style, player: S.player, level: S.level, gen: S.gen, useCal: S.useCal, profile: S.profile, learn: S.learn, cq: S.cq }); }
+      /* perfil 9.0: o Personalizado traduz as respostas em modo, velocidade, estilo e hábitos */
+      function eff() {
         var pc = J.playerCfg.get();
-        return { device: device || E.defaultState(), mode: mode, purpose: S.purpose, style: S.style, player: S.player, level: S.level, variant: v,
-          gen: S.gen, dpi: J.dpiCfg.get(), fingers: pc.fingers, tags: pc.tags, bias: (S.useCal && J.calibBias.any()) ? J.calibBias.get() : null };
+        if (S.profile !== 'personalizado') return { gen: S.gen, style: S.style, level: S.level, player: S.player, fingers: pc.fingers, tags: pc.tags, why: [D.PROFILES9[S.profile].logic], pi: null };
+        var pi = E.profileCustom(Object.assign({}, S.cq, { fingers: pc.fingers })), tags = pc.tags.slice();
+        pi.tags.forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); });
+        return { gen: pi.gen, style: 'custom', level: pi.level, player: pi.player, fingers: pi.fingers || pc.fingers, tags: tags, why: pi.why, pi: pi };
+      }
+      function biasNow() {
+        var cb = (S.useCal && J.calibBias.any()) ? J.calibBias.get() : null, lb = S.learn ? E.learn() : null; lb = lb && lb.active ? lb.bias : null;
+        if (!cb && !lb) return null;
+        var o = {}; D.FIELDS.forEach(function (f) { o[f.k] = (cb ? cb[f.k] : 0) + (lb ? lb[f.k] : 0); }); return o;
+      }
+      function input(v) {
+        var ef = eff();
+        return { device: device || E.defaultState(), mode: mode, purpose: S.purpose, style: ef.style, player: ef.player, level: ef.level, variant: v,
+          gen: ef.gen, dpi: J.dpiCfg.get(), fingers: ef.fingers, tags: ef.tags, bias: biasNow() };
       }
 
       /* ------------------------------------------------ cabeçalho */
@@ -54,6 +71,7 @@
         optHost.appendChild(genCards());
         optHost.appendChild(ctxLine());
         optHost.appendChild(U.field('Finalidade', U.chipRow(purposeKeys(mode).map(function (k) { return { v: k, l: items[k].label }; }), S.purpose, function (v) { S.purpose = v; persist(); markStale(); drawOpts(); }), items[S.purpose].desc));
+        if (S.profile === 'personalizado') return;
         optHost.appendChild(U.field('Estilo de jogo', U.chipRow(Object.keys(D.PLAYERS).map(function (k) { return { v: k, l: D.PLAYERS[k].label }; }), S.player, function (v) { S.player = v; persist(); markStale(); drawOpts(); }), D.PLAYERS[S.player].desc));
         optHost.appendChild(U.field('Velocidade da sensibilidade', U.seg(Object.keys(D.STYLES).map(function (k) { return { v: k, l: D.STYLES[k].short }; }), S.style, function (v) { S.style = v; persist(); markStale(); drawOpts(); }, true), D.STYLES[S.style].desc));
         if (S.style === 'custom') {
@@ -62,16 +80,30 @@
         }
       }
       function genCards() {
-        var box = h('div', { class: 'gen-box' }, h('label', { class: 'lbl' }, 'Modo de geração'));
-        var grid = h('div', { class: 'gen-grid', role: 'group', 'aria-label': 'Modo de geração' });
-        D.GEN_ORDER.forEach(function (k) {
-          var g = D.GEN[k], on = S.gen === k;
-          grid.appendChild(h('button', { type: 'button', class: 'gen' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: function () { S.gen = k; persist(); markStale(); drawOpts(); } },
-            J.icon(g.icon), h('b', null, g.short)));
+        var box = h('div', { class: 'gen-box' }, h('label', { class: 'lbl' }, 'Perfil de sensibilidade'));
+        var grid = h('div', { class: 'gen-grid prof-grid', role: 'group', 'aria-label': 'Perfil de sensibilidade' });
+        D.PROFILE9_ORDER.forEach(function (k) {
+          var P = D.PROFILES9[k], on = S.profile === k;
+          grid.appendChild(h('button', { type: 'button', class: 'gen' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onClick: function () { S.profile = k; if (k !== 'personalizado') S.gen = P.gen; persist(); markStale(); drawOpts(); } }, J.icon(P.icon), h('b', null, P.label)));
         });
         box.appendChild(grid);
-        box.appendChild(h('p', { class: 'note dim' }, D.GEN[S.gen].desc));
+        var P2 = D.PROFILES9[S.profile];
+        box.appendChild(h('ul', { class: 'bul pf-focus' }, P2.focus.map(function (t) { return h('li', null, t); })));
+        if (S.profile === 'personalizado') box.appendChild(customQ());
+        else box.appendChild(h('p', { class: 'note dim' }, D.GEN[S.gen].desc));
         return box;
+      }
+      /* perguntas do perfil Personalizado: cada resposta muda o cálculo e aparece em "Como chegamos nesses valores" */
+      function customQ() {
+        var q = D.CUSTOM_Q, wrap = h('div', { class: 'stack mt1 custq' });
+        function set(k, v) { S.cq[k] = v; persist(); markStale(); drawOpts(); }
+        wrap.appendChild(U.range({ label: q.speed.l + ' (1 = firme · 10 = solta)', min: 1, max: 10, step: 1, value: S.cq.speed, fmt: function (v) { return String(v); }, onInput: function (v) { S.cq.speed = v; persist(); markStale(); } }).el);
+        ['priority', 'dist', 'move'].forEach(function (k) {
+          wrap.appendChild(U.field(q[k].l, U.seg(q[k].opts.map(function (o) { return { v: o[0], l: o[1] }; }), S.cq[k], function (v) { set(k, v); }, true)));
+        });
+        var ef = eff();
+        wrap.appendChild(h('p', { class: 'note dim' }, 'Resultado das respostas: modo ' + D.GEN[ef.gen].label + ' · estilo ' + D.PLAYERS[ef.player].label + '.'));
+        return wrap;
       }
       /* resumo do que entra na conta além do aparelho: DPI, dedos, hábitos e calibração */
       function ctxLine() {
@@ -83,6 +115,10 @@
           U.link('#/dpi', 'DPI'), U.link('#/estilo', 'Estilo'));
         var wrap = h('div', { class: 'field' }, box);
         if (J.calibBias.any()) wrap.appendChild(U.switchRow('Usar minha calibração', 'Aplica os ajustes que você aceitou em Calibrar Minha Sensi.', S.useCal, function (v) { S.useCal = v; persist(); markStale(); }));
+        var L = E.learn();
+        wrap.appendChild(U.switchRow('Aprender com as minhas avaliações', L.active ? L.reasons.join(' ') : (L.reasons[0] || 'Avalie suas sensibilidades em Evolução da sensi.'), S.learn, function (v) { S.learn = v; persist(); markStale(); }));
+        if (L.n < 2) wrap.appendChild(h('div', { class: 'row' }, U.link('#/evolucao', 'Avaliar uma sensibilidade')));
+        wrap.appendChild(h('p', { class: 'note dim' }, 'Só usa as notas que você mesmo registrou. O app não lê partidas nem aprende com o jogo.'));
         return wrap;
       }
       drawOpts();
@@ -103,6 +139,7 @@
         function show(skipProc) {
           if (!page.isConnected) return;
           res = job.result(); vals = clone(res.values);
+          res.meta.profile9 = S.profile; res.meta.cat9 = D.PROFILES9[S.profile].cat; res.meta.learn = !!(S.learn && E.learn().active);
           persist();
           if (log) logHistory();
           paint(true);
@@ -110,7 +147,7 @@
         }
         busy = true; go.disabled = true;
         var play = null;
-        try { play = J.proc.play(job, { quick: quick, deviceName: device.name, modeLabel: D.GEN[S.gen].label + ' · ' + D.PURPOSES[mode].label }); } catch (e) { console.error(e); }
+        try { play = J.proc.play(job, { quick: quick, deviceName: device.name, modeLabel: D.GEN[eff().gen].label + ' · ' + D.PURPOSES[mode].label }); } catch (e) { console.error(e); }
         if (!play) { busy = false; go.disabled = false; show(); return; }
         play.then(function (r) {
           busy = false; go.disabled = false;
@@ -123,7 +160,7 @@
         return { type: 'sensi', key: J.hash(JSON.stringify(values) + dev.id + res0.meta.mode + (tag || '')), title: E.sensiTitle(res0), sub: E.sensiSub(res0) + (tag ? ' · ' + tag : ''),
           data: { input: res0.input, device: dev, values: values, meta: res0.meta } };
       }
-      function logHistory() { J.history.add(itemFor(res.values, res)); }
+      function logHistory() { J.stats.inc('gen'); J.history.add(itemFor(res.values, res)); }
       function curItem() { return itemFor(vals, res); }
 
       /* ------------------------------------------------ resultado */
@@ -152,7 +189,7 @@
           h('div', { class: 'grow' }, h('div', { class: 'kicker' }, h('b', null, '■ '), 'Sua sensibilidade'), h('h3', { class: 'res-t' }, m.device)),
           star.el));
         var badges = h('div', { class: 'dp-specs mt1' },
-          h('span', { class: 'badge red' }, 'Free Fire · 0–200'), m.genLabel ? h('span', { class: 'badge red' }, m.genLabel) : null, h('span', { class: 'badge' }, m.modeLabel), m.dpi ? h('span', { class: 'badge' }, 'DPI ' + m.dpi) : null, m.calibrated ? h('span', { class: 'badge ok' }, 'Calibrada') : null, h('span', { class: 'badge' }, m.purposeLabel), h('span', { class: 'badge' }, m.styleLabel),
+          h('span', { class: 'badge red' }, 'Free Fire · 0–200'), m.profile9 ? h('span', { class: 'badge red' }, D.PROFILES9[m.profile9].label) : null, m.learn ? h('span', { class: 'badge ok' }, 'Com minhas avaliações') : null, m.genLabel ? h('span', { class: 'badge red' }, m.genLabel) : null, h('span', { class: 'badge' }, m.modeLabel), m.dpi ? h('span', { class: 'badge' }, 'DPI ' + m.dpi) : null, m.calibrated ? h('span', { class: 'badge ok' }, 'Calibrada') : null, h('span', { class: 'badge' }, m.purposeLabel), h('span', { class: 'badge' }, m.styleLabel),
           h('span', { class: 'badge' }, m.hz + ' Hz'), m.ram ? h('span', { class: 'badge' }, m.ram + ' GB') : null,
           (dev.estimated || usedGeneric) ? h('span', { class: 'badge warn' }, 'Recomendação estimada') : h('span', { class: 'badge ok' }, 'Modelo da base'));
         box.appendChild(badges);
@@ -206,6 +243,10 @@
 
       function explain(r) {
         var list = h('div', { class: 'stack tight' });
+        var ef = eff();
+        list.appendChild(h('div', { class: 'kicker' }, h('b', null, '■ '), 'Perfil ' + D.PROFILES9[S.profile].label));
+        ef.why.forEach(function (t) { list.appendChild(h('p', { class: 'note' }, t)); });
+        if (S.learn) { var Ln = E.learn(); Ln.reasons.forEach(function (t) { list.appendChild(h('p', { class: 'note' }, h('b', null, 'Suas avaliações: '), t)); }); }
         list.appendChild(h('p', { class: 'note' }, 'Cada campo tem a sua própria conta. Abaixo, a conta da ', h('b', null, 'Geral'), ' passo a passo (pontos na escala 0–200).'));
         r.parts.forEach(function (p) {
           list.appendChild(h('div', { class: 'row between part' }, h('span', null, p.label), h('b', { class: 'mono' + (p.base ? '' : (p.v > 0 ? ' pos' : p.v < 0 ? ' neg' : '')) }, p.base ? String(p.v) : fmtDelta(p.v))));

@@ -58,7 +58,7 @@
         out.appendChild(U.sec('02', 'Seu pacote'));
         out.appendChild(UI.profileBlock({ id: 'liso-' + goals.slice().sort().join('-'), title: 'Celular liso', entries: entriesFor(goals), ctx: ctx }));
         out.appendChild(h('div', { class: 'mt2' }, UI.hzExplainer()));
-        out.appendChild(h('div', { class: 'row wrap mt2' }, U.link('#/regedit-reset', 'Reset total'), U.link('#/regedit-adb', 'Como autorizar'), U.link('#/brevent', 'Biblioteca')));
+        out.appendChild(h('div', { class: 'row wrap mt2' }, U.link('#/regedit-reset', 'Reset total'), U.link('#/regedit-adb', 'Como autorizar'), U.link('#/brevent-lib', 'Biblioteca')));
       }
       drawGoals(); drawPlan();
     }

@@ -20,7 +20,7 @@ module.exports = function load(files) {
   };
   win.window = win;
   const ctx = vm.createContext(win);
-  (files || ['js/data/devices-1.js', 'js/data/devices-2.js', 'js/data/devices-3.js', 'js/data/profiles.js', 'js/data/v2.js', 'js/lib/engine.js', 'js/lib/engine-v2.js'])
+  (files || ['js/data/devices-1.js', 'js/data/devices-2.js', 'js/data/devices-3.js', 'js/data/profiles.js', 'js/data/v2.js', 'js/data/v9.js', 'js/lib/engine.js', 'js/lib/engine-v2.js', 'js/lib/engine-v9.js'])
     .forEach((f) => {
       const p = path.join(root, f);
       if (!fs.existsSync(p)) return;

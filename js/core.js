@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var JS = (window.JS = window.JS || {});
-  JS.VERSION = '2.0.0';
+  JS.VERSION = '9.0.0';
+  JS.NAME = 'JHÔNATA SENSI 9.0';
   JS.data = JS.data || {};
   JS.tools = {};
   JS.ui = {};
@@ -111,9 +112,13 @@
       return true;
     },
     remove: function (k) { delete mem[k]; if (LS) { try { localStorage.removeItem('jhs.' + k); } catch (e) { /* ignore */ } } },
+    /* tudo que o app guarda (todas as chaves jhs.*), menos cópias automáticas de segurança */
     dump: function () {
-      var out = {};
-      ['settings', 'saved', 'history', 'sensi.last', 'hud.cfg', 'hud.custom', 'device.last', 'device.manual', 'optimize.checks', 'evo', 'dpi.cfg', 'player.cfg', 'calib.bias', 'calib.log', 'hud.demo'].forEach(function (k) {
+      var out = {}, keys = {};
+      Object.keys(mem).forEach(function (k) { keys[k] = 1; });
+      if (LS) { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('jhs.') === 0) keys[k.slice(4)] = 1; } } catch (e) { /* ignore */ } }
+      Object.keys(keys).forEach(function (k) {
+        if (k.indexOf('__') === 0 || k.indexOf('backup.') === 0) return;
         var v = JS.store.get(k, undefined); if (v !== undefined) out[k] = v;
       });
       return out;
@@ -121,17 +126,25 @@
   };
 
   /* ------------------------------------------------------------ configurações */
-  var DEF = { theme: 'dark', motion: 'auto', haptics: true };
+  var DEF = { theme: 'dark', motion: 'auto', haptics: true, accent: 'red', intensity: 'normal', cards: 'solid', corners: 'cut' };
   JS.settings = {
     get: function () { return Object.assign({}, DEF, JS.store.get('settings', {})); },
     set: function (patch) { var s = Object.assign(JS.settings.get(), patch); JS.store.set('settings', s); JS.settings.apply(); JS.bus.emit('settings', s); return s; },
     reset: function () { JS.store.remove('settings'); JS.settings.apply(); JS.bus.emit('settings', JS.settings.get()); },
     apply: function () {
-      var s = JS.settings.get(), r = document.documentElement;
-      r.setAttribute('data-theme', s.theme === 'amoled' ? 'amoled' : 'dark');
+      var s = JS.settings.get(), r = document.documentElement, A = (JS.data && JS.data.ACCENTS) || {}, ac = A[s.accent] || A.red;
+      var theme = s.theme === 'amoled' || s.theme === 'light' ? s.theme : 'dark';
+      r.setAttribute('data-theme', theme);
       r.setAttribute('data-motion', s.motion);
+      r.setAttribute('data-accent', A[s.accent] ? s.accent : 'red');
+      r.setAttribute('data-intens', s.intensity === 'low' || s.intensity === 'high' ? s.intensity : 'normal');
+      r.setAttribute('data-cards', s.cards === 'glass' || s.cards === 'outline' ? s.cards : 'solid');
+      r.setAttribute('data-corners', s.corners === 'round' ? 'round' : 'cut');
+      if (ac) { r.style.setProperty('--red', ac.c); r.style.setProperty('--red2', ac.c2); r.style.setProperty('--redd', ac.d); r.style.setProperty('--redg', ac.g); }
       var m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute('content', s.theme === 'amoled' ? '#000000' : '#0b0b0d');
+      if (m) m.setAttribute('content', theme === 'amoled' ? '#000000' : theme === 'light' ? '#f4f1ec' : '#0b0b0d');
+      var cs = document.querySelector('meta[name="color-scheme"]');
+      if (cs) cs.setAttribute('content', theme === 'light' ? 'light' : 'dark');
     }
   };
   JS.vibe = function (ms) {
@@ -205,7 +218,7 @@
   JS.TYPES = {
     sensi: { label: 'Sensibilidade', icon: 'crosshair', route: 'sensi' },
     hud: { label: 'Botão de tiro', icon: 'fire', route: 'hud' },
-    brevent: { label: 'Comando', icon: 'terminal', route: 'brevent' },
+    brevent: { label: 'Comando', icon: 'terminal', route: 'brevent-lib' },
     fullred: { label: 'Full Vermelho', icon: 'reddot', route: 'fullred' },
     optimize: { label: 'Otimização', icon: 'chip', route: 'otimizar' },
     liso: { label: 'Celular liso', icon: 'bolt', route: 'liso' }

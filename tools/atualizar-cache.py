@@ -18,7 +18,7 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXTENSOES = {".html", ".css", ".js", ".json", ".png", ".woff", ".woff2", ".svg", ".webp", ".ico"}
 IGNORAR_PASTAS = {"tools", "tests", ".git", "node_modules", "licencas", "__pycache__"}
-IGNORAR_ARQUIVOS = {"service-worker.js"}
+IGNORAR_ARQUIVOS = {"service-worker.js", "ping.txt"}
 
 
 def listar():

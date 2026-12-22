@@ -27,8 +27,8 @@
     ['Reiniciar o celular por comando', 'Desnecessário para qualquer item aqui.']
   ];
 
-  J.router.add('brevent', {
-    title: 'Códigos Brevent', parent: 'menu', tab: 'menu',
+  J.router.add('brevent-lib', {
+    title: 'Biblioteca Brevent', parent: 'brevent', tab: 'c-otimizar',
     render: function (page) {
       var st = E.lastState() || E.defaultState();
       var ctx = R.ctx(st);

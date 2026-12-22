@@ -2,7 +2,7 @@
    A lista de arquivos e a versão do cache são geradas por tools/atualizar-cache.py */
 
 // <ATUALIZAR-CACHE:INICIO> (gerado por tools/atualizar-cache.py - nao edite a mao)
-const VERSAO = 'vadfdbed6f8';
+const VERSAO = 'vfcf93e8aaf';
 const ARQUIVOS = [
   './',
   './css/hud.css',
@@ -12,6 +12,7 @@ const ARQUIVOS = [
   './css/regedit.css',
   './css/sensi.css',
   './css/style.css',
+  './css/v9.css',
   './fonts/bigshoulders-bold.woff',
   './fonts/instrumentsans-bold.woff',
   './fonts/instrumentsans-regular.woff',
@@ -32,10 +33,13 @@ const ARQUIVOS = [
   './js/data/profiles.js',
   './js/data/regedit.js',
   './js/data/v2.js',
+  './js/data/v9.js',
   './js/lib/detect.js',
   './js/lib/engine-v2.js',
+  './js/lib/engine-v9.js',
   './js/lib/engine.js',
   './js/lib/processing.js',
+  './js/lib/qr.js',
   './js/lib/regedit-engine.js',
   './js/script.js',
   './js/tools/brevent.js',
@@ -49,8 +53,16 @@ const ARQUIVOS = [
   './js/tools/saved.js',
   './js/tools/sensi.js',
   './js/tools/settings.js',
+  './js/tools/v9-acct.js',
+  './js/tools/v9-home.js',
+  './js/tools/v9-hud.js',
+  './js/tools/v9-lab.js',
+  './js/tools/v9-opt.js',
+  './js/tools/v9-sens.js',
+  './js/ui/charts.js',
   './js/ui/common.js',
   './js/ui/device-picker.js',
+  './js/ui/util9.js',
   './manifest.json',
   './offline.html'
 ];
@@ -92,6 +104,11 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Teste de conexao: sempre vai a rede (nunca responde do cache), senao o tempo medido seria falso.
+  if (url.pathname.endsWith('/ping.txt')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }).catch(() => new Response('', { status: 503 })));
+    return;
+  }
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

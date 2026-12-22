@@ -46,7 +46,7 @@
     } else if ((rec.type === 'brevent' || rec.type === 'liso') && d.units) {
       var t = d.title || rec.title, dl = d.dl || '';
       [['Código', 'code'], ['Brevent', 'brevent'], ['ADB (PC)', 'adb'], ['Linha única', 'one']].forEach(function (m) { copy(m[0], R.text(d.units, m[1], t, dl), 'Copiado. Cole no ADB ou no Brevent.'); });
-      row.appendChild(U.link('#/brevent', 'Biblioteca'));
+      row.appendChild(U.link('#/brevent-lib', 'Biblioteca'));
     } else if (rec.type === 'optimize') {
       copy('Copiar', d.text || '', 'Análise copiada'); row.appendChild(U.link('#/otimizar', 'Abrir'));
     }

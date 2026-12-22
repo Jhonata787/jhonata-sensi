@@ -177,7 +177,7 @@
     short: 'Apaga arquivos de cache (não apaga dados nem contas).',
     desc: 'Pede ao sistema para liberar o espaço ocupado por caches de apps. Caches são arquivos temporários: dados, contas e progresso dos apps não são tocados.',
     does: 'Executa "pm trim-caches 999G" (pede muito espaço livre para o sistema limpar todos os caches).',
-    honest: 'Na primeira abertura depois disso, alguns apps carregam mais devagar para refazer o cache. Ação pontual.', params: [],
+    honest: 'Libera espaço de armazenamento, não memória RAM. Na primeira abertura depois disso, alguns apps carregam mais devagar para refazer o cache. Ação pontual.', params: [],
     build: function () { return { apply: ['pm trim-caches 999G'], oneShotNote: 'Ação pontual: nada a desfazer. Os caches se refazem sozinhos com o uso.' }; }
   });
 
@@ -207,6 +207,19 @@
     id: 'sys-mem', cat: 'sistema', name: 'Ver memória usada pelo app', tag: 'leitura', verified: 'aosp', min: 8, need: 'shell', risk: 'safe', readonly: true,
     short: 'Só lê o uso de memória do app escolhido.', desc: 'Mostra quanta memória o app está usando agora. Rode com o jogo aberto.', does: 'Executa "dumpsys meminfo <app>".', params: [pkgParam()],
     build: function (p) { if (!R.validPkg(p.pkg || '')) return NEEDPKG; return { apply: ['dumpsys meminfo ' + p.pkg], noUndo: true }; }
+  });
+
+  add({
+    id: 'sys-meminfo', cat: 'sistema', name: 'Ver os processos que mais usam memória', tag: 'leitura', verified: 'aosp', min: 8, need: 'shell', risk: 'safe', readonly: true,
+    short: 'Só lê: lista os processos por uso de memória.', desc: 'Mostra a memória total e livre e a lista "Total PSS by process". Cole a saída no Brevent 9.0 do app para ver os candidatos a encerrar e os protegidos.',
+    does: 'Executa "dumpsys meminfo" sem argumentos (somente leitura).', params: [],
+    build: function () { return { apply: ['dumpsys meminfo'], noUndo: true }; }
+  });
+  add({
+    id: 'sys-battery', cat: 'sistema', name: 'Ver bateria e temperatura', tag: 'leitura', verified: 'aosp', min: 8, need: 'shell', risk: 'safe', readonly: true,
+    short: 'Só lê: nível, temperatura e estado de carga da bateria.', desc: 'A temperatura vem em décimos de grau (412 = 41,2 °C). Cole a saída em Saúde do aparelho para ver o valor já convertido.',
+    does: 'Executa "dumpsys battery" (somente leitura).', params: [],
+    build: function () { return { apply: ['dumpsys battery'], noUndo: true }; }
   });
 
   /* ============================== TOQUE ============================== */

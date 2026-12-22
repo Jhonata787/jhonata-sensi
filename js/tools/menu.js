@@ -1,59 +1,7 @@
-/* MENU, SOBRE, INSTALAR e PRIVACIDADE */
+/* SOBRE, INSTALAR e PRIVACIDADE (o painel principal e a navegação ficam em v9-home.js) */
 (function () {
   'use strict';
   var J = window.JS, h = J.h, U = J.ui, E = J.engine;
-
-  var GROUPS = [
-    { g: 'Sensibilidade', items: [
-      { href: 'sensi', icon: 'crosshair', t: 'Gerar sensibilidade', d: 'Escolha o celular e o modo (Capa, Precisão, Agressivo, Ranqueada, X1).', hero: true },
-      { href: 'calibrar', icon: 'sliders', t: 'Calibrar minha sensi', d: 'Responda 6 perguntas e receba poucos ajustes por rodada.' },
-      { href: 'comparar', icon: 'compare', t: 'Comparar sensi', d: 'Duas configurações lado a lado: o que subiu e o que desceu.' },
-      { href: 'minhas', icon: 'star', t: 'Minhas sensibilidades', d: 'Histórico, favoritas com nome e recuperação de antigas.' },
-      { href: 'evolucao', icon: 'history', t: 'Evolução da sensi', d: 'Avalie capa, controle, precisão, velocidade e conforto.' },
-      { href: 'dpi', icon: 'phone', t: 'Configuração de DPI', d: 'Informe seu DPI como fator extra. Não é a sensibilidade do jogo.' },
-      { href: 'estilo', icon: 'fire', t: 'Meu estilo de jogo', d: 'Dedos e hábitos de jogo para personalizar a conta.' },
-      { href: 'guia', icon: 'info', t: 'Guia de capa', d: 'Como testar, identificar sensi alta ou baixa e ajustar.' }
-    ] },
-    { g: 'Controles', items: [
-      { href: 'hud', icon: 'fire', t: 'Personalizar HUD', d: 'Prévia do HUD: arraste o tiro e outros elementos, redimensione e restaure.' }
-    ] },
-    { g: 'Atalhos por modo de jogo', items: [
-      { href: 'sensi?modo=ranked', icon: 'rank', t: 'Sensibilidade para Rankeada', d: 'Subir capa, movimentação rápida, curta distância.' },
-      { href: 'sensi?modo=x1', icon: 'duel', t: 'Sensibilidade para X1', d: 'Puxadas rápidas, capa no X1, combates próximos.' },
-      { href: 'sensi?modo=all', icon: 'modes', t: 'Todos os modos', d: 'Battle Royale, Contra Squad, Casual e mais.' }
-    ] },
-    { g: 'Sistema', items: [
-      { href: 'regedit', icon: 'terminal', t: 'Regedit', d: 'Comandos por aparelho: fluidez, animações, perfis e reset total.', blue: true },
-      { href: 'brevent', icon: 'terminal', t: 'Gerador de códigos Brevent', d: 'Biblioteca de comandos por categoria, com risco e compatibilidade.', blue: true },
-      { href: 'liso', icon: 'bolt', t: 'Deixar meu celular liso', d: 'Fluidez, animações, segundo plano e jogos em poucos passos.', blue: true },
-      { href: 'otimizar', icon: 'chip', t: 'Otimização de celular', d: 'Analise o aparelho e veja recomendações reais.' }
-    ] },
-    { g: 'Perfis', items: [
-      { href: 'fullred', icon: 'reddot', t: 'Full Vermelho', d: 'Cinco perfis com sensibilidade, mira, visual e dicas de capa.' }
-    ] },
-    { g: 'App', items: [
-      { href: 'config', icon: 'gear', t: 'Configurações', d: 'Tema, animações, favoritos, instalação e privacidade.' },
-      { href: 'sobre', icon: 'info', t: 'Sobre', d: 'Versão, limites do app e créditos.' }
-    ] }
-  ];
-
-  function row(it) {
-    return h('a', { class: 'mrow' + (it.blue ? ' blue' : ''), href: '#/' + it.href },
-      h('span', { class: 'mn' }, it.n),
-      h('span', { class: 'mi' }, J.icon(it.icon)),
-      h('span', { class: 'mt' }, h('b', null, it.t), h('small', null, it.d)),
-      h('span', { class: 'mgo', 'aria-hidden': 'true' }, J.icon('chevron', 's')));
-  }
-  function hero(it) {
-    var st = E.lastState();
-    return h('a', { class: 'hero brk', href: '#/' + it.href },
-      h('span', { class: 'hero-mark', 'aria-hidden': 'true' }),
-      h('div', { class: 'kicker' }, h('b', null, it.n + ' · '), 'Ferramenta principal'),
-      h('h3', { class: 'hero-t' }, 'Gerar ', h('em', null, 'sensibilidade')),
-      h('p', { class: 'lead' }, it.d),
-      st ? h('p', { class: 'hero-dev' }, J.icon('phone', 's'), 'Último aparelho: ', h('b', null, st.name)) : null,
-      h('span', { class: 'btn block mt2', role: 'presentation' }, J.icon('crosshair', 's'), h('span', { class: 't' }, 'Abrir gerador')));
-  }
 
   function installStrip(host) {
     if (J.isStandalone()) return;
@@ -72,43 +20,27 @@
     return function () { off(); off2(); };
   }
 
-  J.router.add('menu', {
-    title: '', tab: 'menu',
-    render: function (page) {
-      page.appendChild(h('div', { class: 'mhead' },
-        h('div', { class: 'kicker' }, h('b', null, '■ '), 'Painel'),
-        h('h2', { class: 'h-page' }, 'O que vamos ', h('em', null, 'calibrar'), ' hoje?')));
-      var off = installStrip(page);
-      var num = 0;
-      GROUPS.forEach(function (g) {
-        var box = h('section', { class: 'mgroup' }, h('div', { class: 'mgroup-t' }, g.g));
-        g.items.forEach(function (it) { it.n = (++num < 10 ? '0' : '') + num; box.appendChild(it.hero ? hero(it) : row(it)); });
-        page.appendChild(box);
-      });
-      page.appendChild(h('p', { class: 'note dim mt3 center-t' }, 'Os valores são pontos de partida estimados. Teste no treino e ajuste.'));
-      return off;
-    }
-  });
+  U.installStrip = installStrip;
 
   /* ------------------------------------------------------------ SOBRE */
   J.router.add('sobre', {
     title: 'Sobre', parent: 'menu', tab: 'menu',
     render: function (page) {
-      J.append(page, U.head('Sobre', [h('span', null, 'JHÔNATA '), h('em', null, 'SENSI')], 'Caixa de ferramentas para quem joga Free Fire e outros tiros no celular: sensibilidade, botão de tiro, comandos e otimização.'));
-      var ver = h('dd', null, 'v' + J.VERSION);
+      J.append(page, U.head('Sobre', [h('span', null, 'JHÔNATA '), h('em', null, 'SENSI')], 'Plataforma para quem joga Free Fire no celular: sensibilidade por aparelho, calibração, laboratório, HUD, desempenho e Brevent.'));
+      var ver = h('dd', null, 'v' + J.VERSION + ' · ' + J.NAME);
       page.appendChild(h('div', { class: 'panel brk mt2' }, U.kv([
         ['Versão', ver],
         ['Modo', J.isStandalone() ? 'Instalado (tela cheia)' : 'No navegador'],
         ['Dados', J.store.persistent ? 'Salvos só neste aparelho' : 'Armazenamento bloqueado: nada fica salvo'],
         ['Base de aparelhos', E.count() + ' modelos']
       ])));
-      J.sw.version().then(function (v) { if (v) ver.textContent = 'v' + J.VERSION + ' · cache ' + v; });
+      J.sw.version().then(function (v) { if (v) ver.textContent = 'v' + J.VERSION + ' · ' + J.NAME + ' · cache ' + v; });
 
       page.appendChild(U.sec('01', 'O que o app faz de verdade'));
       page.appendChild(h('ul', { class: 'bul' },
         h('li', null, h('b', null, 'Sensibilidade: '), 'calcula um ponto de partida com regras claras (aparelho, taxa de atualização, estilo, finalidade). Não é número mágico: você testa e ajusta.'),
-        h('li', null, h('b', null, 'Botão de tiro: '), 'é uma prévia com recomendação de tamanho e posição. Você aplica à mão dentro do jogo.'),
-        h('li', null, h('b', null, 'Regedit e Brevent: '), 'geram comandos Android e copiam. O app não executa nada no seu celular e não sabe se você rodou.'),
+        h('li', null, h('b', null, 'Botão de tiro e HUD: '), 'é um editor de planejamento com prévia. Você reproduz à mão dentro do jogo.'),
+        h('li', null, h('b', null, 'Regedit e Brevent: '), 'geram comandos e scripts Android para copiar. O app não executa nada no seu celular: o que ele sabe é só o que você marca ou cola de volta.'),
         h('li', null, h('b', null, 'Otimização: '), 'lê só o que o navegador informa. O que ele não informa, você preenche.')));
 
       page.appendChild(U.sec('02', 'Limites, sem enfeite'));

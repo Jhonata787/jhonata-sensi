@@ -44,13 +44,13 @@
 
   /* =================================================== CALIBRAR */
   J.router.add('calibrar', {
-    title: 'Calibrar', parent: 'menu', tab: 'menu',
+    title: 'Calibração 9.0', parent: 'menu', tab: 'menu',
     render: function (page) {
-      J.append(page, U.head('Calibração personalizada', ['Calibrar ', h('em', null, 'minha sensi')],
-        'Responda sobre o que você sente no jogo. O app sugere poucos ajustes por rodada, de campo em campo, para você sentir o efeito de cada um.'));
+      J.append(page, U.head('Calibração 9.0', ['Calibrar ', h('em', null, 'minha sensi')],
+        'Responda 8 perguntas sobre o que você sente no jogo. O app sugere no máximo 3 ajustes por rodada, graduais, e mostra o antes e o depois.'));
       var list = recs(), seed = J.store.get('calib.seed', null), cur = null, source = '';
       var ans = {}, outBox = h('div', { 'aria-live': 'polite' });
-      D.CALIB_Q.forEach(function (q) { ans[q.k] = 0; });
+      D.CALIB_Q9.forEach(function (q) { ans[q.k] = 0; });
 
       function setFromRec(r) { cur = { key: r.key, title: nameOf(r), device: (r.data.meta && r.data.meta.device) || r.title, values: clone(r.data.values), data: r.data }; source = 'rec'; }
       if (seed && seed.values) { cur = { key: seed.key, title: seed.title, device: seed.device, values: clone(seed.values), data: seed.data }; source = 'rec'; }
@@ -89,8 +89,8 @@
       page.appendChild(U.sec('02', 'Como está a sua mira?'));
       function drawQ() {
         var b = h('div', { class: 'stack' });
-        D.CALIB_Q.forEach(function (q) {
-          b.appendChild(h('div', { class: 'panel stack tight' }, h('b', { class: 'qq' }, q.q),
+        D.CALIB_Q9.forEach(function (q, qi) {
+          b.appendChild(h('div', { class: 'panel stack tight' }, h('b', { class: 'qq' }, (qi + 1) + '. ' + q.q),
             U.seg(D.CALIB_LEVELS, ans[q.k], function (v) { ans[q.k] = +v; J.empty(outBox); b.replaceWith(drawQ()); }, false)));
         });
         return b;
@@ -102,7 +102,7 @@
 
       var useNext = true;
       function suggest() {
-        var r = E.calibrate(cur.values, ans);
+        var r = E.calibrate9(cur.values, ans);
         J.empty(outBox);
         var box = h('section', { class: 'panel brk res2 stack mt3' });
         box.appendChild(h('div', { class: 'kicker' }, h('b', null, '■ '), 'Ajustes sugeridos'));
@@ -115,6 +115,13 @@
             h('span', { class: 'mono dim' }, String(c.from)), J.icon('right', 's'), h('b', { class: 'adj-n' }, String(c.to)), h('span', { class: 'mono ' + (c.d > 0 ? 'pos' : 'neg') }, sgn(c.d))));
         });
         r.notes.forEach(function (n) { box.appendChild(h('p', { class: 'note' }, n)); });
+        var ser = [{ vals: cur.values, cls: 'a', label: 'Antes' }, { vals: r.values, cls: 'b', label: 'Depois' }];
+        box.appendChild(h('div', { class: 'kicker mt1' }, h('b', null, '■ '), 'Antes e depois'));
+        box.appendChild(U.radar(ser)); box.appendChild(U.legend(ser));
+        var tb = h('div', { class: 'cmp' }, h('div', { class: 'cmp-h' }, h('span'), h('b', null, 'Antes'), h('b', null, 'Depois'), h('b', null, 'Dif.')));
+        D.FIELDS.forEach(function (f) { var d = r.values[f.k] - cur.values[f.k]; tb.appendChild(h('div', { class: 'cmp-r' }, h('span', null, f.l), h('b', { class: 'mono' }, String(cur.values[f.k])), h('b', { class: 'mono' }, String(r.values[f.k])), h('b', { class: 'mono ' + (d > 0 ? 'pos' : d < 0 ? 'neg' : 'dim') }, sgn(d)))); });
+        box.appendChild(tb);
+        if (r.later && r.later.length) box.appendChild(h('p', { class: 'note dim' }, 'Ficam para a próxima rodada: ' + r.later.map(function (k) { return D.FIELDS.filter(function (f) { return f.k === k; })[0].l; }).join(', ') + '.'));
         box.appendChild(U.switchRow('Usar estes ajustes nas próximas gerações', 'Guarda a sua tendência pessoal e o gerador passa a aplicá-la. Dá para desligar no gerador.', useNext, function (v) { useNext = v; }));
         box.appendChild(h('p', { class: 'note dim' }, 'Os valores só mudam no jogo quando você digita lá. O app não altera o Free Fire.'));
         box.appendChild(h('div', { class: 'row wrap' },
@@ -130,7 +137,7 @@
           data: { input: cur.data && cur.data.input ? clone(cur.data.input) : null, device: cur.data && cur.data.device ? clone(cur.data.device) : { name: cur.device }, values: clone(r.values), meta: meta } };
         J.saved.add(item); J.history.add(item);
         if (useNext) J.calibBias.add(r.changes);
-        var log = J.store.get('calib.log', []); log.unshift({ ts: Date.now(), device: cur.device, changes: r.changes.map(function (c) { return { k: c.k, d: c.d }; }) }); J.store.set('calib.log', log.slice(0, 20));
+        var log = J.store.get('calib.log', []); log.unshift({ ts: Date.now(), device: cur.device, title: cur.title, changes: r.changes.map(function (c) { return { k: c.k, d: c.d }; }), before: clone(cur.values), after: clone(r.values), ans: clone(ans) }); J.store.set('calib.log', log.slice(0, 30));
         J.store.remove('calib.seed');
         J.toast('Nova versão salva em Minhas sensibilidades', 'ok', 2800);
         J.router.go('minhas');
@@ -138,6 +145,14 @@
       var nlog = J.store.get('calib.log', []).length;
       if (nlog) {
         page.appendChild(h('p', { class: 'note dim mt2' }, 'Você já calibrou ' + nlog + (nlog === 1 ? ' vez.' : ' vezes.')));
+        var hist = J.store.get('calib.log', []).filter(function (x) { return x.before && x.after; }).slice(0, 6);
+        if (hist.length) {
+          page.appendChild(U.sec('', 'Histórico de calibrações'));
+          hist.forEach(function (x) {
+            var rows = D.FIELDS.map(function (f) { var d = x.after[f.k] - x.before[f.k]; return h('div', { class: 'cmp-r' }, h('span', null, f.l), h('b', { class: 'mono' }, String(x.before[f.k])), h('b', { class: 'mono' }, String(x.after[f.k])), h('b', { class: 'mono ' + (d > 0 ? 'pos' : d < 0 ? 'neg' : 'dim') }, sgn(d))); });
+            page.appendChild(h('div', { class: 'mt1' }, U.fold(dateTxt(x.ts) + ' · ' + (x.title || x.device), h('div', { class: 'cmp' }, [h('div', { class: 'cmp-h' }, h('span'), h('b', null, 'Antes'), h('b', null, 'Depois'), h('b', null, 'Dif.'))].concat(rows)), false)));
+          });
+        }
         if (J.calibBias.any()) page.appendChild(h('div', { class: 'row mt1' }, U.btn('Zerar minha calibração', { kind: 'ghost', sm: true, icon: 'refresh', onClick: function () { J.confirm('Zerar a calibração?', 'O gerador volta a usar só o cálculo do app. Suas sensibilidades salvas não mudam.', 'Zerar', true).then(function (ok) { if (ok) { J.calibBias.clear(); J.toast('Calibração zerada'); J.router.render(); } }); } })));
       }
     }
@@ -189,16 +204,19 @@
   });
 
   /* =================================================== MINHAS SENSIBILIDADES */
+  var CATS = ['Sensi de capa', 'Sensi de X1', 'Sensi de ranqueada', 'Sensi de precisão', 'Sensi personalizada'];
   J.router.add('minhas', {
     title: 'Minhas sensi', parent: 'menu', tab: 'menu',
-    render: function (page) {
+    render: function (page, ctx) {
       J.append(page, U.head('Seu acervo', ['Minhas ', h('em', null, 'sensibilidades')], 'Tudo o que você gerou, salvou e favoritou. Dê nome, copie, avalie e recupere uma antiga sem gerar de novo.'));
-      var filter = 'all', railHost = h('div', { class: 'mt2' }), box = h('div', { class: 'stack mt2' });
+      var filter = ctx.query.f === 'fav' ? 'fav' : 'all', railHost = h('div', { class: 'mt2' }), box = h('div', { class: 'stack mt2' });
+      function catOf(r) { var s0 = J.saved.byKey('sensi', r.key); return (s0 && s0.cat) || ((r.data && r.data.meta && r.data.meta.cat9) || ''); }
       page.appendChild(railHost); page.appendChild(box);
       function filtered() {
         return recs().filter(function (r) {
           var s = J.saved.byKey('sensi', r.key), fav = !!(s && s.fav);
           if (filter === 'fav') return fav;
+          if (filter.indexOf('cat:') === 0) return catOf(r) === filter.slice(4);
           if (filter === 'saved') return !!s;
           if (filter === 'hist') return !s;
           return true;
@@ -210,6 +228,8 @@
         var opts = [['all', 'Todas', all.length], ['fav', 'Favoritas', fav], ['saved', 'Salvas', sv], ['hist', 'Só histórico', all.length - sv]];
         var r = h('div', { class: 'rail' });
         opts.forEach(function (o) { r.appendChild(h('button', { type: 'button', class: 'chip' + (filter === o[0] ? ' on' : ''), onClick: function () { filter = o[0]; rail(); draw(); } }, o[1], h('small', null, o[2]))); });
+        var cats = {}; all.forEach(function (x) { var c = catOf(x); if (c) cats[c] = (cats[c] || 0) + 1; });
+        Object.keys(cats).forEach(function (c) { r.appendChild(h('button', { type: 'button', class: 'chip' + (filter === 'cat:' + c ? ' on' : ''), onClick: function () { filter = 'cat:' + c; rail(); draw(); } }, c.replace('Sensi de ', '').replace('Sensi ', ''), h('small', null, cats[c]))); });
         railHost.appendChild(r);
       }
       function draw() {
@@ -231,26 +251,31 @@
         var badges = h('div', { class: 'dp-specs' });
         if (modeOf(r)) badges.appendChild(h('span', { class: 'badge red' }, modeOf(r)));
         if (m.purposeLabel) badges.appendChild(h('span', { class: 'badge' }, m.purposeLabel));
+        if (catOf(r)) badges.appendChild(h('span', { class: 'badge lim' }, catOf(r)));
         if (m.dpi) badges.appendChild(h('span', { class: 'badge' }, 'DPI ' + m.dpi));
         if (m.calibrated) badges.appendChild(h('span', { class: 'badge ok' }, 'Calibrada'));
         if (!m.scale) badges.appendChild(h('span', { class: 'badge warn' }, 'escala antiga (0–100)'));
         if (last) badges.appendChild(h('span', { class: 'badge ok' }, 'nota ' + String(J.evo.score(last.r)).replace('.', ',') + '/5'));
         c.appendChild(badges);
         c.appendChild(valGrid(r.data.values));
+        if (s && s.note) c.appendChild(h('p', { class: 'note' }, J.icon('edit', 's'), ' ', s.note));
         c.appendChild(h('div', { class: 'row wrap' },
           U.copyBtn('Copiar', function () { return E.sensiTextV2({ meta: Object.assign({ device: m.device || r.title, hz: 0, ram: 0, modeLabel: '', purposeLabel: '', styleLabel: '', scale: 0 }, m), variantName: (D.VARIANTS[(r.data.input && r.data.input.variant) || 0] || D.VARIANTS[0]).name }, r.data.values); }, { kind: 'ghost', sm: true, msg: 'Sensibilidade copiada' }),
           h('button', { type: 'button', class: 'ghost sm' + (fav ? ' on' : ''), 'aria-pressed': fav ? 'true' : 'false', onClick: function () { J.saved.setFav({ type: 'sensi', key: r.key, title: r.title, sub: r.sub, data: r.data }, !fav); rail(); draw(); } }, J.icon('star', 's'), fav ? 'Favorita' : 'Favoritar'),
-          U.btn('Nome', { kind: 'ghost', sm: true, icon: 'sliders', onClick: function () { rename(r); } }),
+          U.btn('Editar', { kind: 'ghost', sm: true, icon: 'edit', onClick: function () { rename(r); } }),
           U.link('#/evolucao?k=' + encodeURIComponent(r.key), 'Avaliar'),
           U.link('#/comparar?a=' + encodeURIComponent(r.key), 'Comparar')));
         if (!r.isSaved) c.appendChild(h('div', { class: 'row' }, U.btn('Salvar nesta lista', { sm: true, icon: 'bookmark', onClick: function () { ensureSaved(r); J.toast('Salva', 'ok'); rail(); draw(); } })));
         return c;
       }
       function rename(r) {
+        var s0 = J.saved.byKey('sensi', r.key) || {};
         var inp = h('input', { class: 'in', type: 'text', maxlength: 40, value: r.name || '', placeholder: 'Ex.: Minha Sensi de Capa', 'aria-label': 'Nome da sensibilidade' });
-        var body = h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Exemplos: Minha Sensi de Capa, Minha Sensi Ranqueada, Minha Sensi X1, Minha Sensi de Precisão.'), inp);
-        J.sheet({ title: 'Nome da sensibilidade', body: body, actions: [{ label: 'Cancelar' }, { label: 'Salvar nome', kind: 'primary', onClick: function () {
-          var nm = inp.value.trim().slice(0, 40), s = ensureSaved(r); J.saved.update(s.id, { name: nm }); J.toast(nm ? 'Nome salvo' : 'Nome removido', 'ok'); rail(); draw();
+        var sel = h('select', { class: 'sel', 'aria-label': 'Categoria' }, h('option', { value: '' }, 'Sem categoria')); CATS.forEach(function (c) { sel.appendChild(h('option', { value: c, selected: c === catOf(r) }, c)); });
+        var note = h('input', { class: 'in', type: 'text', maxlength: 160, value: s0.note || '', placeholder: 'Observação (opcional)', 'aria-label': 'Observação' });
+        var body = h('div', { class: 'stack' }, h('p', { class: 'note' }, 'Exemplos de nome: Minha Sensi de Capa, Minha Sensi Ranqueada, Minha Sensi X1, Minha Sensi de Precisão.'), U.field('Nome', inp), U.field('Categoria', sel), U.field('Observação', note));
+        J.sheet({ title: 'Editar sensibilidade', body: body, actions: [{ label: 'Cancelar' }, { label: 'Salvar', kind: 'primary', onClick: function () {
+          var nm = inp.value.trim().slice(0, 40), s = ensureSaved(r); J.saved.update(s.id, { name: nm, cat: sel.value, note: note.value.trim().slice(0, 160) }); J.toast('Salvo', 'ok'); rail(); draw();
         } }] });
         setTimeout(function () { try { inp.focus(); } catch (e) { /* ignore */ } }, 80);
       }
@@ -346,7 +371,9 @@
       function save(show) {
         var v = Math.round(parseFloat(inp.value));
         if (!(v >= D.DPI.min && v <= D.DPI.max)) { J.toast('Digite um DPI entre ' + D.DPI.min + ' e ' + D.DPI.max, 'warn', 3000); return; }
-        J.dpiCfg.set(v); cur = v; if (show) J.toast('DPI salvo: ' + v, 'ok'); drawEff();
+        J.dpiCfg.set(v); cur = v; if (show) J.toast('DPI salvo: ' + v, 'ok');
+        var hs = J.store.get('dpi.hist', []); if (!hs[0] || hs[0].dpi !== v) { hs.unshift({ ts: Date.now(), dpi: v, device: dev ? dev.name : '' }); J.store.set('dpi.hist', hs.slice(0, 30)); }
+        drawEff(); drawHist();
       }
       inp.addEventListener('change', function () { if (inp.value) save(true); });
       page.appendChild(effHost);
@@ -366,7 +393,23 @@
           h('li', null, 'Se mudar o DPI, gere a sensibilidade de novo e teste no treino.')));
         effHost.appendChild(h('div', { class: 'row mt2' }, U.link('#/sensi', 'Gerar sensibilidade', 'btn sm')));
       }
-      drawEff();
+      var histHost = h('div', { class: 'stack' }); page.appendChild(histHost);
+      function effOf(v) { if (!dev) return null; var pr = E.profile(dev), ref = Math.round(pr.ppi * 0.95); return J.clamp(3.2 * Math.log(v / ref) / Math.LN2, -D.DPI.maxEffect, D.DPI.maxEffect); }
+      function drawHist() {
+        J.empty(histHost); var hs = J.store.get('dpi.hist', []);
+        histHost.appendChild(U.sec('03', 'Histórico de DPI'));
+        if (!hs.length) { histHost.appendChild(h('p', { class: 'note' }, 'Cada DPI que você salvar fica registrado aqui, com a data. Dá para voltar a um valor anterior.')); return; }
+        var t = h('div', { class: 'cmp' }, h('div', { class: 'cmp-h' }, h('span'), h('b', null, 'DPI'), h('b', null, 'Efeito'), h('b', null, '')));
+        hs.slice(0, 8).forEach(function (x, i) {
+          var ef = effOf(x.dpi), prev = hs[i + 1], d = prev ? x.dpi - prev.dpi : 0;
+          t.appendChild(h('div', { class: 'cmp-r' }, h('span', null, dateTxt(x.ts) + (prev ? ' · ' + sgn(d) : '')), h('b', { class: 'mono' }, String(x.dpi)), h('b', { class: 'mono' }, ef == null ? '—' : sgn(Math.round(ef * 10) / 10).replace('.', ',')),
+            h('button', { type: 'button', class: 'ghost sm', onClick: function () { inp.value = x.dpi; save(true); } }, 'Usar')));
+        });
+        histHost.appendChild(t);
+        histHost.appendChild(h('p', { class: 'note dim' }, 'Efeito = quanto o app soma na Geral para esse DPI no aparelho escolhido (estimativa, no máximo ±' + D.DPI.maxEffect + '). Compare dois valores olhando as duas linhas.'));
+        histHost.appendChild(U.btn('Limpar histórico de DPI', { kind: 'ghost', sm: true, icon: 'trash', onClick: function () { J.store.remove('dpi.hist'); drawHist(); } }));
+      }
+      drawEff(); drawHist();
     }
   });
 
