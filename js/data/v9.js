@@ -87,31 +87,40 @@
   ];
 
   /* ----------------------------------------------------------- treino */
+  D.TRAIN_CATS = [['mov', 'Movimentação'], ['ctl', 'Controle de mira'], ['prec', 'Precisão'], ['pux', 'Puxada'], ['ajs', 'Ajuste de sensibilidade'], ['adp', 'Adaptação às miras']];
   D.TRAIN = [
-    { id: 't1', stage: 1, n: 'Aquecimento de movimento', area: 'Movimentação da mira', min: 3,
+    { id: 't1', cat: 'mov', stage: 1, n: 'Aquecimento de movimento', area: 'Movimentação da mira', min: 3,
       goal: 'Girar a câmera em círculos suaves, sem atirar, para soltar o dedo.',
       steps: ['Entre no treino e fique parado.', 'Gire a câmera devagar para a direita e para a esquerda por 1 minuto.', 'Depois faça arrastos curtos, de 1 a 2 cm, em todas as direções.'],
       check: 'Consegui parar a mira exatamente onde quis, sem corrigir duas vezes.' },
-    { id: 't2', stage: 2, n: 'Puxadas curtas', area: 'Puxadas curtas', min: 5,
+    { id: 't2', cat: 'pux', stage: 2, n: 'Puxadas curtas', area: 'Puxadas curtas', min: 5,
       goal: 'Subir do peito até a cabeça com um arrasto curto e firme.',
       steps: ['Escolha um alvo parado a uns 10 passos.', 'Com a mira no peito, dê um arrasto curto para cima e atire 3 tiros.', 'Repita 20 vezes. Conte quantas terminaram na cabeça.'],
       check: 'Pelo menos metade das puxadas terminou na cabeça ou muito perto dela.' },
-    { id: 't3', stage: 3, n: 'Controle do Ponto Vermelho', area: 'Controle do Ponto Vermelho', min: 5,
+    { id: 't3', cat: 'ctl', stage: 3, n: 'Controle do Ponto Vermelho', area: 'Controle do Ponto Vermelho', min: 5,
       goal: 'Manter a mira estável em rajadas com o Ponto Vermelho.',
       steps: ['Use sua arma de sempre com o Ponto Vermelho.', 'Atire rajadas de 5 tiros em um alvo próximo.', 'Observe: a mira passa da cabeça, fica no peito ou fica certa? Anote.'],
       check: 'A maior parte das rajadas ficou entre o peito e a cabeça, sem passar por cima.' },
-    { id: 't4', stage: 4, n: 'Precisão em alvo parado', area: 'Precisão', min: 5,
+    { id: 't4', cat: 'prec', stage: 4, n: 'Precisão em alvo parado', area: 'Precisão', min: 5,
       goal: 'Acertar a cabeça de um alvo parado com tiros isolados.',
       steps: ['Atire tiros isolados, um por vez.', 'Dê uma pausa entre eles e reposicione a mira.', 'Conte os acertos na cabeça em 20 tiros.'],
       check: 'Acertei mais de um terço na cabeça, sem pressa.' },
-    { id: 't5', stage: 5, n: 'Curta distância em movimento', area: 'Movimentação em curta distância', min: 5,
+    { id: 't5', cat: 'mov', stage: 5, n: 'Curta distância em movimento', area: 'Movimentação em curta distância', min: 5,
       goal: 'Acompanhar um alvo que se move, de perto.',
       steps: ['Fique a poucos passos do alvo e ande de lado.', 'Mantenha a mira no alvo enquanto se move.', 'Atire rajadas curtas e confira onde caem.'],
       check: 'Consegui manter a mira no alvo por mais da metade do tempo.' },
-    { id: 't6', stage: 6, n: 'Média distância', area: 'Controle em média distância', min: 5,
+    { id: 't6', cat: 'ctl', stage: 6, n: 'Média distância', area: 'Controle em média distância', min: 5,
       goal: 'Controlar a rajada em alvos a uns 30 passos.',
       steps: ['Afaste-se do alvo até uns 30 passos.', 'Use o 2x ou o 4x, se tiver.', 'Rajadas de 3 a 5 tiros, sem puxar demais.'],
       check: 'Os tiros ficaram agrupados perto da cabeça ou do peito, sem sair do alvo.' }
+    ,{ id: 't7', cat: 'ajs', stage: 7, n: 'Ajuste de sensibilidade, um campo por vez', area: 'Ajuste de sensibilidade', min: 8,
+      goal: 'Encontrar o valor que combina com a sua mão mexendo em um único campo de cada vez.',
+      steps: ['Anote a sensibilidade atual (ou salve no app) antes de começar.', 'Treine 2 minutos com um alvo parado e veja se a mira passa da cabeça ou fica curta.', 'Mude só o campo envolvido, de 3 em 3 pontos, e repita o mesmo treino.', 'Fique com o valor em que você erra menos e salve a versão.'],
+      check: 'Consegui repetir o mesmo resultado em dois treinos seguidos com os valores anotados.' },
+    { id: 't8', cat: 'adp', stage: 8, n: 'Adaptação entre os tipos de mira', area: 'Adaptação às miras', min: 6,
+      goal: 'Sentir a diferença entre Ponto Vermelho, 2x, 4x e AWM sem perder o controle.',
+      steps: ['No treino, escolha uma arma e atire 10 tiros em um alvo parado com o Ponto Vermelho.', 'Troque para a 2x e repita; depois a 4x; depois a AWM (um tiro por vez).', 'Observe em qual mira a câmera parece mais rápida ou mais lenta que as outras.', 'Se uma se destacar muito, ajuste só o campo dela na tela de resultado, de 3 em 3.'],
+      check: 'Consigo mirar em todas as miras sem a câmera parecer de outra configuração.' }
   ];
 
   /* --------------------------------------------------- modelos de HUD */
@@ -236,6 +245,15 @@
 
   /* ---------------------------------------------------------- novidades */
   D.CHANGELOG = [
+    { v: '10.0.0', date: '2026-12-22', title: 'JHÔNATA SENSI 10.0', items: [
+      ['Novo', 'Tela inicial redesenhada: cartão principal do gerador, atalhos e indicadores com os seus dados reais.'],
+      ['Novo', 'Gerador em quatro etapas (aparelho, perfil, ajustes e resumo), com DPI e preferência de mira no próprio fluxo.'],
+      ['Novo', 'Resultado em cartões individuais, copiar valor por valor, compartilhar e animação de conclusão.'],
+      ['Novo', 'Central de desempenho com seis áreas: desempenho, estabilidade, bateria, armazenamento, recomendações e jogos.'],
+      ['Novo', 'Treinamento organizado em seis áreas, agora com oito exercícios (ajuste de sensibilidade e adaptação entre as miras).'],
+      ['Melhoria', 'Perfis salvos ganharam o botão Duplicar, além de editar, favoritar, comparar e excluir.'],
+      ['Melhoria', 'Base técnica reorganizada para receber novidades futuras sem mudar o que já funciona.']
+    ] },
     { v: '9.0.0', date: '2026-12-21', title: 'JHÔNATA SENSI 9.0', items: [
       ['Novo', 'Identidade visual nova, navegação por categorias e painel principal reorganizado.'],
       ['Novo', 'Seis perfis de sensibilidade: Capa, X1, Ranqueada, Agressivo, Precisão e Personalizado.'],

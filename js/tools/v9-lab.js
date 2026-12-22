@@ -218,15 +218,16 @@
   /* =========================================================== TREINAMENTO DE CAPA */
   J.router.add('treino', {
     title: 'Treinamento', parent: 'c-lab', tab: 'c-lab',
-    render: function (page) {
-      J.append(page, U.head('Rotina', ['Treinamento de ', h('em', null, 'capa')], 'Seis exercícios para fazer no treino do Free Fire, do mais simples ao mais exigente. O app guarda o seu registro.'));
+    render: function (page, ctx) {
+      J.append(page, U.head('Rotina', ['Treinamento de ', h('em', null, 'capa')], 'Oito exercícios em seis áreas para fazer no treino do Free Fire. Sem automação: só você treinando. O app guarda o seu registro.'));
       var T = J.store.get('train9', {}) || {}; T.done = T.done || {};
       function save() { J.store.set('train9', T); }
       var total = D.TRAIN.length, doneN = D.TRAIN.filter(function (x) { return (T.done[x.id] || []).length; }).length;
       page.appendChild(h('div', { class: 'panel stack tight mt2' }, h('div', { class: 'row between' }, h('b', null, 'Seu progresso'), h('span', { class: 'mono' }, doneN + '/' + total)), h('div', { class: 'meter' }, h('i', { style: { width: (doneN / total * 100) + '%' } })),
         h('p', { class: 'note dim' }, 'Conta só os exercícios que você marcou como feitos. O app não mede o que acontece no jogo.')));
-      var timerBox = null, timer = 0;
-      D.TRAIN.forEach(function (x) {
+      var timerBox = null, timer = 0, tcat = ctx && ctx.query.a || '';
+      page.appendChild(h('div', { class: 'chips mt2' }, [['', 'Todas']].concat(D.TRAIN_CATS).map(function (c) { return h('a', { class: 'chip' + (tcat === c[0] ? ' on' : ''), href: '#/treino' + (c[0] ? '?a=' + c[0] : '') }, c[1]); })));
+      D.TRAIN.filter(function (x) { return !tcat || x.cat === tcat; }).forEach(function (x) {
         var log = T.done[x.id] || [], last = log[0], body = h('div', { class: 'stack' });
         body.appendChild(h('p', null, h('b', null, 'Objetivo: '), x.goal));
         body.appendChild(h('ol', { class: 'steps' }, x.steps.map(function (s) { return h('li', null, s); })));

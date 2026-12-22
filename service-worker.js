@@ -2,7 +2,7 @@
    A lista de arquivos e a versão do cache são geradas por tools/atualizar-cache.py */
 
 // <ATUALIZAR-CACHE:INICIO> (gerado por tools/atualizar-cache.py - nao edite a mao)
-const VERSAO = 'vfcf93e8aaf';
+const VERSAO = 'v5c7c513cd3';
 const ARQUIVOS = [
   './',
   './css/hud.css',
@@ -26,6 +26,11 @@ const ARQUIVOS = [
   './icons/icon-maskable-512.png',
   './images/logo.png',
   './index.html',
+  './js/access/client.js',
+  './js/access/guard.js',
+  './js/access/messages.js',
+  './js/access/state.js',
+  './js/access/validity.js',
   './js/core.js',
   './js/data/devices-1.js',
   './js/data/devices-2.js',

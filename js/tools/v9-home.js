@@ -41,6 +41,7 @@
       title: 'Otimização', kicker: 'Otimização', head: ['Aparelho ', 'estável'], lead: 'Brevent organizado, desempenho, FPS, bateria e conexão. Tudo sem prometer o que não dá para entregar.',
       groups: [
         { g: 'Central', items: [
+          { href: 'central', icon: 'gauge', t: 'Central de desempenho', d: 'Desempenho, estabilidade, bateria, armazenamento, recomendações e jogos.' },
           { href: 'brevent', icon: 'terminal', t: 'Brevent 9.0', d: 'Operações verificadas por categoria, confirmação e restauração.', blue: true },
           { href: 'desempenho', icon: 'gauge', t: 'Desempenho 9.0', d: 'O que o navegador mede do seu aparelho e o que recomendar.' },
           { href: 'fps', icon: 'fire', t: 'FPS e estabilidade', d: 'Guia gráfico, calor, travamentos e limites de hardware.' },
@@ -223,6 +224,6 @@
 
   /* ------------------------------------------------------------ abertura do lançamento (uma vez) */
   J.bus.on('ready', function () {
-    try { if (J.release && !J.store.get('release9.seen', false)) setTimeout(J.release.show, 500); } catch (e) { console.error(e); }
+    try { if (J.release && !J.store.get('release10.seen', false)) setTimeout(J.release.show, 500); } catch (e) { console.error(e); }
   });
 })();

@@ -1,6 +1,9 @@
 # JHÔNATA SENSI
 
-**Versão 9.0.** App web (PWA) só para Free Fire (escala 0–200).
+**Versão 10.0.** App web (PWA) só para Free Fire (escala 0–200).
+
+- **10.0:** home redesenhada, gerador em 4 etapas, resultado em cartões (copiar, salvar, compartilhar), Central de desempenho com 6 áreas, treino em 6 áreas (8 exercícios), duplicar perfis e a estrutura `js/access/` preparada para um futuro sistema de KEY (nada é bloqueado; ver `docs/KEY-INTEGRACAO.md`).
+
 
 - **Sensibilidade:** 6 perfis (Capa, X1, Ranqueada, Agressivo, Precisão, Personalizado) com lógica própria, calibração 9.0 (8 perguntas, antes/depois, histórico), sensi por mira/arma, analisador e assistente local
 - **Laboratório:** SENSI LAB (A/B), teste de toque, comparar aparelhos, treino de capa e editor de HUD (arrastar, redimensionar, modelos de 2 a 5 dedos)
@@ -10,7 +13,7 @@
 
 Limites honestos: o navegador não executa comandos no Android nem lê o FPS do jogo; o app gera os comandos e você os executa no Brevent/ADB.
 
-Testes: `node tests/v9.js`, `node tests/regress.js`, `node tests/smoke9.js`, `node tests/e2e9.js`.
+Testes: `node tests/v9.js`, `node tests/access.js`, `node tests/regress.js`, `node tests/smoke9.js`, `node tests/e2e9.js`.
 
 Não tem servidor, conta, anúncio nem estatística. Tudo fica no armazenamento do próprio navegador.
 

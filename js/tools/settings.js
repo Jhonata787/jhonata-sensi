@@ -7,7 +7,7 @@
   function wipeAll() {
     var rm = [];
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('jhs.') === 0) rm.push(k); } rm.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
-    ['settings', 'saved', 'history', 'sensi.last', 'hud.cfg', 'hud.custom', 'device.last', 'devices.custom', 'optimize.checks', 'regedit.ok', 'regedit.marks', 'regedit.params', 'liso.goals', 'fullred.last', 'optimize.last', 'evo', 'dpi.cfg', 'player.cfg', 'calib.bias', 'calib.log', 'hud.demo', 'calib.seed', 'stats', 'profile9', 'dpi.hist', 'hud9', 'lab', 'train9', 'assist9', 'weapon9', 'learn.log', 'notices9', 'perf9', 'health9', 'brev9', 'conn9', 'backup.last', 'backup.auto', 'backup.v2', 'release9.seen', 'app.ver', 'app.first'].forEach(function (k) { J.store.remove(k); });
+    ['settings', 'saved', 'history', 'sensi.last', 'hud.cfg', 'hud.custom', 'device.last', 'devices.custom', 'optimize.checks', 'regedit.ok', 'regedit.marks', 'regedit.params', 'liso.goals', 'fullred.last', 'optimize.last', 'evo', 'dpi.cfg', 'player.cfg', 'calib.bias', 'calib.log', 'hud.demo', 'calib.seed', 'stats', 'profile9', 'dpi.hist', 'hud9', 'lab', 'train9', 'assist9', 'weapon9', 'learn.log', 'notices9', 'perf9', 'health9', 'brev9', 'conn9', 'backup.last', 'backup.auto', 'backup.v2', 'release9.seen', 'release10.seen', 'app.ver', 'app.first'].forEach(function (k) { J.store.remove(k); });
   }
 
   J.router.add('config', {

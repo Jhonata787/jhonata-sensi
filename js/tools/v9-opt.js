@@ -429,4 +429,61 @@
       page.appendChild(h('div', { class: 'row wrap mt3' }, U.link('#/fps', 'FPS e estabilidade'), U.link('#/desempenho', 'Desempenho')));
     }
   });
+
+  /* =========================================================== CENTRAL DE DESEMPENHO (categorias) */
+  var CENTRAL = [['des', 'Desempenho'], ['est', 'Estabilidade'], ['bat', 'Bateria'], ['arm', 'Armazenamento'], ['rec', 'Recomendações'], ['jog', 'Jogos']];
+  function fmtBytes(n) { if (!(n >= 0)) return '—'; if (n >= 1073741824) return (n / 1073741824).toFixed(1).replace('.', ',') + ' GB'; if (n >= 1048576) return (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; return Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  J.router.add('central', {
+    title: 'Central de desempenho', parent: 'c-otimizar', tab: 'c-otimizar',
+    render: function (page, ctx) {
+      var cat = CENTRAL.some(function (c) { return c[0] === ctx.query.c; }) ? ctx.query.c : 'des';
+      J.append(page, U.head('Central', ['Desempenho ', h('em', null, 'do aparelho')], 'Seis áreas, só com o que o navegador realmente consegue ver. Cada dado diz se é medido, estimado ou indisponível.'));
+      page.appendChild(h('div', { class: 'mt2' }, U.seg(CENTRAL.map(function (c) { return { v: c[0], l: c[1] }; }), cat, function (v) { J.router.go('central?c=' + v); }, true)));
+      var st = E.lastState() || null, S = J.perf.store(), scr = J.detect.screen(), box = h('div', { class: 'stack mt2' }); page.appendChild(box);
+      function row(l, v, src) { return h('div', { class: 'row between mrow2' }, h('span', null, l), h('span', { class: 'row' }, h('b', { class: 'mono' }, v), badgeSrc(src))); }
+      function links() { var a = Array.prototype.slice.call(arguments); return h('div', { class: 'row wrap mt2' }, a.map(function (x) { return U.link('#/' + x[0], x[1]); })); }
+      var last = S.tests[0];
+      if (cat === 'des') {
+        var p = h('div', { class: 'panel stack' });
+        p.appendChild(row('Núcleos de processamento', navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : 'indisponível', navigator.hardwareConcurrency ? 'm' : 'i'));
+        p.appendChild(row('Memória (aproximada)', navigator.deviceMemory ? '~' + navigator.deviceMemory + ' GB' : 'indisponível', navigator.deviceMemory ? 'm' : 'i'));
+        p.appendChild(row('Tela', scr.label + ' px · x' + scr.dpr, 'm'));
+        if (st) p.appendChild(row('Taxa de atualização (base do app)', st.hz + ' Hz', 'e'));
+        p.appendChild(row('Fluidez medida', last ? Math.max(0, 100 - last.jank * 4) + ' de 100' : 'não medida', last ? 'm' : 'i'));
+        box.appendChild(p); box.appendChild(links(['desempenho', 'Medir fluidez e ver perfis']));
+      } else if (cat === 'est') {
+        var C = J.store.get('conn9', null) || {}, ct = (C.tests || [])[0];
+        var p2 = h('div', { class: 'panel stack' });
+        p2.appendChild(row('Quedas de quadros no último teste', last ? last.jank + '%' : 'sem teste', last ? 'm' : 'i'));
+        p2.appendChild(row('Último teste de conexão', ct ? 'feito em ' + J.timeAgo(ct.ts) : 'sem teste', ct ? 'm' : 'i'));
+        p2.appendChild(row('FPS do jogo', 'indisponível', 'i'));
+        box.appendChild(p2); box.appendChild(h('p', { class: 'note dim' }, 'O app não lê o FPS do Free Fire. Em FPS e estabilidade você anota o que vê no jogo e acompanha a evolução.'));
+        box.appendChild(links(['fps', 'FPS e estabilidade'], ['conexao', 'Testar conexão']));
+      } else if (cat === 'bat') {
+        var p3 = h('div', { class: 'panel stack' }), b1 = row('Bateria', '…', 'i'); p3.appendChild(b1); p3.appendChild(row('Temperatura', 'indisponível', 'i'));
+        battery().then(function (bt) { var n = row('Bateria', bt ? bt.level + '%' + (bt.charging ? ' · carregando' : '') : 'indisponível', bt ? 'm' : 'i'); if (b1.parentNode) b1.parentNode.replaceChild(n, b1); });
+        box.appendChild(p3); box.appendChild(h('p', { class: 'note dim' }, 'O navegador não lê a temperatura. Cole a saída de um comando do aparelho em Saúde para ver o valor real.'));
+        box.appendChild(h('ul', { class: 'bul' }, ['Jogar carregando esquenta mais: evite carregador rápido durante a partida.', 'Brilho alto e taxa de quadros máxima gastam mais bateria.', 'Capa grossa e calor no ambiente reduzem o desempenho do aparelho.'].map(function (t) { return h('li', null, t); })));
+        box.appendChild(links(['saude', 'Saúde do aparelho']));
+      } else if (cat === 'arm') {
+        var p4 = h('div', { class: 'panel stack' }), u1 = row('Uso deste app', '…', 'i'), q1 = row('Limite do navegador para o app', '…', 'i'); p4.appendChild(u1); p4.appendChild(q1);
+        if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) {
+          var a = row('Uso deste app', fmtBytes(e.usage), 'm'), b = row('Limite do navegador para o app', fmtBytes(e.quota), 'm'); u1.parentNode.replaceChild(a, u1); q1.parentNode.replaceChild(b, q1);
+        }, function () {}); else { p4.appendChild(h('p', { class: 'note dim' }, 'Este navegador não informa o armazenamento.')); }
+        box.appendChild(p4); box.appendChild(h('p', { class: 'note dim' }, 'Isto é o espaço que o navegador reserva para o app, não o espaço livre do celular. O espaço livre real aparece em Configurações do Android.'));
+        box.appendChild(links(['backup', 'Backup dos meus dados']));
+      } else if (cat === 'rec') {
+        var info = { tier: st ? E.profile(st).id.tier : 0, ram: st ? st.ram : 0, hz: st ? st.hz : (last ? last.hz : 0), jank: last ? last.jank : null, charging: false, batteryLevel: null };
+        var lst = h('ul', { class: 'bul' }); box.appendChild(h('div', { class: 'panel stack' }, h('p', { class: 'note' }, 'Recomendações seguras e que não mudam nada sozinhas. Usam o aparelho que você escolheu e o último teste de fluidez, se existir.'), lst));
+        function fill(bt) { if (bt) { info.charging = bt.charging; info.batteryLevel = bt.level; } J.empty(lst); E.perfAdvice(info).forEach(function (a) { lst.appendChild(h('li', null, a.t)); }); }
+        fill(null); battery().then(fill);
+        box.appendChild(links(['desempenho', 'Medir fluidez'], ['brevent', 'Brevent 9.0']));
+      } else {
+        Object.keys(PROFILES).forEach(function (k) {
+          var pr = PROFILES[k]; box.appendChild(h('div', { class: 'panel stack' }, h('div', { class: 'row between' }, h('b', null, pr.l), h('span', { class: 'badge' }, pr.ops.length + ' operações')), h('p', null, pr.d), h('p', { class: 'note' }, h('b', null, 'No jogo: '), pr.game)));
+        });
+        box.appendChild(links(['desempenho', 'Escolher um perfil'], ['dpi', 'DPI'], ['hud9', 'HUD']));
+      }
+    }
+  });
 })();

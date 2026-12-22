@@ -71,11 +71,11 @@
   /* =========================================================== LANÇAMENTO */
   J.release = {
     show: function () {
-      J.store.set('release9.seen', true);
+      J.store.set('release10.seen', true);
       var cur = D.CHANGELOG[0], body = h('div', { class: 'stack' },
-        h('p', { class: 'note' }, 'Sensibilidade só para Free Fire (escala 0 a 200), laboratório, HUD, Brevent organizado e mais. Seus dados da 2.0 foram mantidos.'),
+        h('p', { class: 'note' }, 'Novo visual, gerador em etapas e Central de desempenho. Sensibilidade só para Free Fire (0 a 200). Seus dados salvos foram mantidos.'),
         h('ul', { class: 'bul' }, cur.items.filter(function (i) { return i[0] === 'Novo'; }).slice(0, 4).map(function (i) { return h('li', null, i[1]); })));
-      J.sheet({ title: 'Jhônata Sensi 9.0', body: body, actions: [{ label: 'Fechar' }, { label: 'Ver novidades', kind: 'primary', onClick: function () { J.router.go('novidades'); } }] });
+      J.sheet({ title: 'Jhônata Sensi 10.0', body: body, actions: [{ label: 'Fechar' }, { label: 'Ver novidades', kind: 'primary', onClick: function () { J.router.go('novidades'); } }] });
     }
   };
 

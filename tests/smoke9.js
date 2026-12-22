@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => {
     const page = await ctx.newPage(); let errs = [];
     page.on('pageerror', e => errs.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-    await page.addInitScript(() => { try { localStorage.setItem('jhs.release9.seen', 'true'); } catch (e) {} });
+    await page.addInitScript(() => { try { localStorage.setItem('jhs.release10.seen', 'true'); } catch (e) {} });
     await page.goto(base, { waitUntil: 'load' });
     await page.waitForSelector('#splash', { state: 'detached', timeout: 15000 }).catch(() => { errs.push('splash não saiu'); });
     const routes = await page.evaluate(() => Object.keys(JS.router.routes));
