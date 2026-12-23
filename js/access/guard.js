@@ -4,7 +4,7 @@
   'use strict';
   var J = root.JS; if (!J) return;
   var A = J.access = J.access || {};
-  var OPEN = ['ativar', 'minha-key', 'backup', 'config', 'sobre', 'privacidade', 'ajuda', 'instalar'];
+  var OPEN = ['ativar', 'minha-key', 'atualizar', 'backup', 'config', 'sobre', 'privacidade', 'ajuda', 'instalar'];
   A.guard = {
     enforce: function () { return A.configured && A.configured(); },
     can: function () { if (!A.guard.enforce()) return true; return A.state.effective() === 'valid'; },

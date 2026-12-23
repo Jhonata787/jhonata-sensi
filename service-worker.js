@@ -2,7 +2,7 @@
    A lista de arquivos e a versão do cache são geradas por tools/atualizar-cache.py */
 
 // <ATUALIZAR-CACHE:INICIO> (gerado por tools/atualizar-cache.py - nao edite a mao)
-const VERSAO = 'v03cf77eb56';
+const VERSAO = 'v683fb024aa';
 const ARQUIVOS = [
   './',
   './css/hud.css',
@@ -77,8 +77,8 @@ const ARQUIVOS = [
 const CACHE = 'jhsensi-' + VERSAO;
 
 self.addEventListener('install', (event) => {
-  // Sem skipWaiting automático: o app avisa e o usuário escolhe quando atualizar.
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ARQUIVOS)));
+  // A versão nova assume sozinha: o app recarrega uma vez e já abre atualizado.
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

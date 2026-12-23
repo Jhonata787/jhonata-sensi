@@ -109,6 +109,26 @@
     }
   });
 
+  /* =========================================================== ATUALIZAR APP */
+  J.router.add('atualizar', {
+    title: 'Atualizar app', parent: 'mais', tab: 'menu',
+    render: function (page) {
+      var out = h('div', { class: 'stack' }), ver = h('span', null, '…'), btn;
+      J.sw.version().then(function (v) { ver.textContent = v ? 'cache ' + v : 'modo offline ainda não ativo'; });
+      page.appendChild(h('div', { class: 'ky-hero' }, h('h2', { class: 'h-page' }, 'Atualizar aplicativo'), h('p', { class: 'lead' }, 'O app se atualiza sozinho ao abrir. Aqui você confere e força a atualização se quiser.')));
+      page.appendChild(h('div', { class: 'panel' }, U.kv([['Versão do app', J.VERSION], ['Arquivos instalados', ver]])));
+      function show(kind, title, text) { J.empty(out); out.appendChild(h('div', { class: 'ky-msg ' + kind }, h('b', null, title), h('span', null, text))); }
+      function waiting() { return !!(J.sw.waiting || (J.sw.reg && J.sw.reg.waiting)); }
+      btn = U.btn('Verificar atualização', { cls: 'cta', block: true, icon: 'refresh', onClick: function () {
+        if (!navigator.onLine) return show('warn', 'Sem internet', 'Conecte-se para verificar.');
+        btn.disabled = true; show('dim', 'Verificando…', 'Consultando a versão mais recente.');
+        J.sw.check().then(function (has) { btn.disabled = false; if (has || waiting()) { show('ok', 'Atualização encontrada', 'Instalando e reiniciando o app…'); J.sw.apply(); } else show('ok', 'Você está na versão mais recente', 'Versão ' + J.VERSION + '. Nada para instalar.'); });
+      } });
+      page.appendChild(h('div', { class: 'panel stack' }, btn, out));
+      if (waiting()) show('ok', 'Atualização pronta', 'Toque em Verificar atualização para instalar agora.');
+    }
+  });
+
   /* =========================================================== segundo plano */
   var last = 0;
   function check(force) {

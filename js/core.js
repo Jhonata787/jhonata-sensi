@@ -385,11 +385,19 @@
     reg: null, waiting: null,
     register: function () {
       if (!('serviceWorker' in navigator) || window.JS_NO_SW) return Promise.resolve(null); /* JS_NO_SW: versão de teste embutida em outra página */
+      var hadCtl = !!navigator.serviceWorker.controller, reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadCtl || reloading) { hadCtl = true; return; } reloading = true;
+        JS.toast('Atualizando o aplicativo…', 'ok', 1400); setTimeout(function () { location.reload(); }, 1200);
+      });
+      function recheck() { if (JS.sw.reg) JS.sw.reg.update().catch(function () {}); }
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') recheck(); });
+      setInterval(recheck, 30 * 60000);
       return navigator.serviceWorker.register('service-worker.js').then(function (reg) {
-        JS.sw.reg = reg;
+        JS.sw.reg = reg; setTimeout(recheck, 1500);
         function track(w) {
           w.addEventListener('statechange', function () {
-            if (w.state === 'installed' && navigator.serviceWorker.controller) { JS.sw.waiting = w; JS.bus.emit('sw-update'); JS.toast('Atualização pronta. Abra Ajustes para aplicar.', 'ok', 3600); }
+            if (w.state === 'installed' && navigator.serviceWorker.controller) { JS.sw.waiting = w; JS.bus.emit('sw-update'); }
           });
         }
         if (reg.waiting && navigator.serviceWorker.controller) { JS.sw.waiting = reg.waiting; JS.bus.emit('sw-update'); }
