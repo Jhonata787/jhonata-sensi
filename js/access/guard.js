@@ -1,14 +1,23 @@
-/* ACESSO · guarda — ponto único que perguntará "esta função está liberada?".
-   ENFORCE = false: NENHUMA função do app é bloqueada nesta versão. Quando o sistema de KEY existir, a regra entra aqui
-   (e só aqui), sem mexer nas telas. */
+/* ACESSO · guarda — "esta função está liberada?". Só bloqueia quando há servidor configurado:
+   sem servidor, nada é bloqueado (ninguém fica trancado para fora de um sistema que não existe). */
 (function (root) {
   'use strict';
   var J = root.JS; if (!J) return;
   var A = J.access = J.access || {};
+  var OPEN = ['ativar', 'minha-key', 'backup', 'config', 'sobre', 'privacidade', 'ajuda', 'instalar'];
   A.guard = {
-    ENFORCE: false,
-    can: function (feature) { if (!A.guard.ENFORCE) return true; return A.state.effective() === 'valid'; },
-    /* usado pelas telas: devolve {ok} e, se bloqueado, a mensagem a exibir */
-    check: function (feature) { var ok = A.guard.can(feature); return ok ? { ok: true } : { ok: false, message: A.messages.get(A.state.effective() === 'inactive' ? 'inactive' : A.state.effective()) }; }
+    enforce: function () { return A.configured && A.configured(); },
+    can: function () { if (!A.guard.enforce()) return true; return A.state.effective() === 'valid'; },
+    allowsRoute: function (path) { return A.guard.can() || OPEN.indexOf(path) >= 0; },
+    check: function () { var ok = A.guard.can(); return ok ? { ok: true } : { ok: false, message: A.messages.get(A.state.effective() === 'inactive' ? 'inactive' : A.state.effective()) }; }
   };
+  /* roteador: rota bloqueada → tela de ativação (guarda o destino para voltar depois) */
+  if (J.router && !J.router._accessWrapped) {
+    var R = J.router, orig = R.render; R._accessWrapped = true;
+    R.render = function () {
+      var ctx = R.parse();
+      if (!A.guard.allowsRoute(ctx.path)) { var t = '#/ativar?next=' + encodeURIComponent(ctx.path); try { history.replaceState(null, '', t); } catch (e) { location.hash = t; return; } ctx = R.parse(); }
+      return orig.apply(R, arguments);
+    };
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

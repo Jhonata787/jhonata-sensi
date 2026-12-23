@@ -1,32 +1,41 @@
-# Preparação para o sistema de KEY (não implementado)
+# Sistema de KEY — como o app se liga ao KEY Manager
 
-Nesta versão **nenhuma função é bloqueada** e **não existe tela de ativação**. Só a estrutura está pronta.
+O app (`jhonata-sensi`) e o servidor (`jhonata-sensi-key-manager`) são **dois projetos independentes**. O app não tem senha de administrador, regra de validação, nem KEY fixa: ele só pergunta ao servidor e mostra a resposta.
 
-## Onde cada responsabilidade fica (`js/access/`)
+## Ligar o app ao servidor
+1. Hospede o KEY Manager (veja o README do repositório dele) e anote o endereço, ex.: `https://meu-servidor.onrender.com`.
+2. No servidor, defina `APP_ORIGINS` com a origem do app, ex.: `https://jhonata787.github.io`.
+3. No app: **Minha KEY → Servidor de KEYs**, informe `https://meu-servidor.onrender.com/api/app`, toque em **Salvar** e **Testar conexão**.
+   - Para todos os usuários já virem configurados, coloque o mesmo endereço em `JS.access.DEFAULT_ENDPOINT` (`js/access/client.js`) e publique o app. Endereço de servidor não é segredo.
+4. A partir daí o app passa a exigir KEY válida. **Sem endereço configurado nenhuma função é bloqueada.**
 
-| Arquivo | Responsabilidade |
+## Arquivos do app
+| Arquivo | Papel |
 |---|---|
-| `state.js` | Estado de ativação guardado no aparelho (`access.state`): só o que o servidor respondeu. |
-| `validity.js` | Controle de validade: tempo restante e formatação (funções puras). |
-| `client.js` | Comunicação com o servidor. Único lugar com `fetch`. Hoje responde `not_configured`. |
-| `guard.js` | Decisão "pode usar?". `ENFORCE = false` → sempre libera. |
-| `messages.js` | Textos de chave válida, inválida, expirada, revogada, offline etc. |
+| `js/access/client.js` | única comunicação com o servidor (conta, status, ativar, recuperar, progresso) |
+| `js/access/state.js` | último status devolvido pelo servidor, conta (ID + segredo do aparelho) e endereço |
+| `js/access/guard.js` | decide se uma rota abre; rotas abertas sem KEY: ativar, minha-key, backup, config, sobre, privacidade, ajuda, instalar |
+| `js/access/messages.js` | textos de ativação |
+| `js/tools/access-ui.js` | telas "Ative seu acesso" e "Minha KEY" e consulta em segundo plano |
 
-## O que falta (próximas etapas)
+## API usada (`/api/app`)
+Autenticação do aparelho: `Authorization: Bearer <ID da conta>.<segredo>` (o servidor guarda só o hash do segredo).
 
-1. **Servidor/gerador de KEYs** (site separado): gera KEYs com duração em dias, lista ativas/expiradas, revoga, painel protegido. A KEY e a validade ficam **só no servidor**.
-2. **Tela de ativação no app**: campo, botão Ativar, status, tempo restante (`validity.format`), consulta de validade.
-3. Em `client.js`: `JS.access.config.endpoint = 'https://…'` e liberar o domínio em `connect-src` (CSP do `index.html`).
-4. Em `guard.js`: ligar `ENFORCE` e decidir quais funções exigem KEY.
+| Rota | Uso |
+|---|---|
+| `POST /register` | cria a conta; devolve ID, segredo e código de recuperação (mostrado uma vez) |
+| `POST /recover` | `{accountId, recovery}` → novo segredo para o aparelho novo e novo código |
+| `POST /status` | status do acesso: `none/active/expired/revoked`, plano, dias restantes, validade, histórico, hora do servidor |
+| `POST /activate` | `{key}` → `activated/renewed/already_active/invalid/used/expired/revoked` |
+| `POST /recovery` | gera novo código de recuperação (invalida o anterior) |
+| `PUT/GET /data` | salva/restaura o progresso (backup do app) na conta |
 
-## Contrato sugerido do servidor
+## Comportamento
+- **Atualizar o app não apaga nada.** Ao abrir, o app consulta o servidor; só pede KEY se o servidor disser que não há acesso válido.
+- **Sem internet:** vale o último status conhecido; um acesso com data vencida bloqueia sozinho.
+- **Com internet:** a hora usada é a do servidor.
+- **Progresso:** salvo na conta ao abrir/sair do app e em *Salvar progresso agora*; restaurado ao recuperar a conta (mescla, não apaga o que já existe).
+- "Apagar todos os dados" mantém a conta de KEY e o endereço do servidor.
 
-- `POST /v1/activate` `{ key, app, ver }` → `200 { status: 'valid'|'expired'|'revoked', expiresAt: <ms epoch>, token: <opaco assinado>, keyHint: 'ab12' }`; KEY desconhecida → `404 { code: 'invalid' }`.
-- `POST /v1/check` `{ token, app, ver }` → mesmo formato.
-- Sempre HTTPS, sem cookies (`credentials: 'omit'`), sem dados pessoais.
-
-## Regras de segurança
-
-- Não existe KEY fixa no código e o app não valida KEY sozinho: validação no navegador pode ser burlada.
-- `state.setFromServer` só deve receber resposta do servidor, nunca texto digitado.
-- O app não guarda a KEY completa, apenas `keyHint` (últimos caracteres) e o `token` devolvido.
+## Limite honesto
+Um app web estático roda no aparelho do usuário: quem sabe mexer no navegador consegue alterar o código do app. O controle real está no servidor (KEY, validade, revogação, renovação). Uma função só fica 100% protegida se o conteúdo dela também for servido pelo servidor.

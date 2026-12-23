@@ -1,7 +1,8 @@
 # JHÔNATA SENSI
 
-**Versão 10.0.** App web (PWA) só para Free Fire (escala 0–200).
+**Versão 10.1.** App web (PWA) só para Free Fire (escala 0–200).
 
+- **10.1:** sistema de KEY ligado ao servidor JHÔNATA SENSI — KEY MANAGER (repositório separado): tela "Ative seu acesso", aba Minha KEY, conta com código de recuperação e progresso salvo no servidor. Sem servidor configurado, nada é bloqueado. Ver `docs/KEY-INTEGRACAO.md`.
 - **10.0:** home redesenhada, gerador em 4 etapas, resultado em cartões (copiar, salvar, compartilhar), Central de desempenho com 6 áreas, treino em 6 áreas (8 exercícios), duplicar perfis e a estrutura `js/access/` preparada para um futuro sistema de KEY (nada é bloqueado; ver `docs/KEY-INTEGRACAO.md`).
 
 

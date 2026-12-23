@@ -42,6 +42,7 @@
 
       page.appendChild(U.sec('03', 'Seus dados'));
       page.appendChild(h('div', { class: 'stack tight' },
+        h('a', { class: 'item', href: '#/minha-key' }, h('span', { class: 'ii' }, J.icon('shield')), h('span', null, h('b', null, 'Minha KEY'), h('small', null, 'Acesso, validade, conta e progresso')), J.icon('chevron', 's')),
         h('a', { class: 'item', href: '#/salvos' }, h('span', { class: 'ii' }, J.icon('bookmark')), h('span', null, h('b', null, 'Gerenciar favoritos'), h('small', null, J.saved.all().length + ' salvos · exportar e importar')), J.icon('chevron', 's')),
         h('button', { type: 'button', class: 'item', onClick: function () { J.confirm('Limpar o histórico?', 'Os favoritos continuam salvos.', 'Limpar', true).then(function (ok) { if (ok) { J.history.clear(); J.toast('Histórico limpo', 'ok'); } }); } }, h('span', { class: 'ii' }, J.icon('history')), h('span', { style: { textAlign: 'left' } }, h('b', null, 'Limpar histórico'), h('small', null, J.history.all().length + ' itens')), h('span')),
         h('button', { type: 'button', class: 'item', onClick: function () { J.confirm('Restaurar configurações?', 'Tema, animações e vibração voltam ao padrão. Seus salvos e histórico não são apagados.', 'Restaurar').then(function (ok) { if (ok) { J.settings.reset(); J.toast('Configurações restauradas', 'ok'); J.router.render(); } }); } }, h('span', { class: 'ii' }, J.icon('refresh')), h('span', { style: { textAlign: 'left' } }, h('b', null, 'Restaurar configurações'), h('small', null, 'Só as preferências desta tela')), h('span'))));

@@ -110,15 +110,16 @@
       page.appendChild(U.sec('01', 'O que é guardado'));
       page.appendChild(h('ul', { class: 'bul' },
         h('li', null, 'Favoritos, histórico, aparelho escolhido, configurações e layouts de botão de tiro ficam no ', h('b', null, 'armazenamento local do navegador'), ', neste aparelho.'),
-        h('li', null, 'Nada é enviado para servidores. Não há conta, login, anúncios nem estatísticas de uso.'),
-        h('li', null, 'O app só faz requisições para baixar os próprios arquivos (e atualizá-los).')));
+        h('li', null, 'Sem servidor de KEYs configurado, nada é enviado: não há anúncios nem estatísticas de uso.'),
+        h('li', null, 'Com o servidor de KEYs configurado (tela Minha KEY), o app envia a ele: o ID da conta, a KEY que você digita, o nome do aparelho e a versão do app. Se você usar "Salvar progresso", também envia uma cópia dos seus dados (sensibilidades, perfis, HUD, Sensi Lab, preferências) para a sua conta no servidor.'),
+        h('li', null, 'Fora isso, o app só faz requisições para baixar os próprios arquivos (e atualizá-los).')));
       page.appendChild(U.sec('02', 'O que o app lê do aparelho'));
       page.appendChild(h('ul', { class: 'bul' },
         h('li', null, 'Só quando você toca em "Detectar" ou "Analisar": tamanho e resolução da tela, taxa de atualização medida, modelo informado pelo navegador (se informar), memória e núcleos aproximados, bateria (se o navegador permitir) e o nome da GPU.'),
         h('li', null, 'Essas leituras ficam só na tela e no seu armazenamento local.'),
         h('li', null, 'A área de transferência só é usada quando você toca em um botão de copiar.')));
       page.appendChild(U.sec('03', 'Como apagar tudo'));
-      page.appendChild(h('p', { class: 'note' }, 'Em Configurações, use "Apagar todos os dados". Também dá para limpar os dados do site nas configurações do Chrome ou desinstalar o app.'));
+      page.appendChild(h('p', { class: 'note' }, 'Em Configurações, use "Apagar todos os dados" (a conta de KEY e o endereço do servidor são mantidos, para você não perder seu acesso; o servidor guarda sua conta até o administrador removê-la). Também dá para limpar os dados do site nas configurações do Chrome ou desinstalar o app.'));
       page.appendChild(h('div', { class: 'row mt2' }, U.link('#/config', 'Abrir configurações')));
     }
   });

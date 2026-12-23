@@ -1,0 +1,125 @@
+/* ACESSO · telas "Ative seu acesso" e "Minha KEY" + rotinas de segundo plano (consulta ao abrir, progresso na conta).
+   Nada aqui valida KEY: tudo que aparece vem do servidor (js/access/client.js). */
+(function () {
+  'use strict';
+  var J = window.JS, h = J.h, U = J.ui, A = J.access, M = A.messages;
+  var DAY = 86400000;
+  var fmtD = function (t) { return t ? new Date(t).toLocaleDateString('pt-BR') : '—'; };
+  var fmtDT = function (t) { return t ? new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; };
+  var EVT = { activated: 'KEY ativada', renewed: 'Dias somados', assigned: 'KEY concedida', duration_changed: 'Duração alterada', revoked: 'KEY revogada', unrevoked: 'KEY reativada', expired: 'Expirou' };
+
+  function msgBox(code, extra) { var m = M.get(code); return h('div', { class: 'ky-msg ' + m.tone, role: 'status' }, h('b', null, m.title), h('span', null, extra || m.text)); }
+  function recoverySheet(rec, id, done) {
+    var body = h('div', { class: 'stack tight' },
+      h('p', { class: 'note' }, 'Este código recupera sua conta e seu progresso se você reinstalar o app ou trocar de celular. Ele só é mostrado aqui. Guarde em local seguro e não compartilhe.'),
+      h('div', { class: 'ky-code' }, h('small', null, 'ID da conta'), h('b', null, id), U.copyBtn('Copiar ID', id, { sm: true })),
+      h('div', { class: 'ky-code' }, h('small', null, 'Código de recuperação'), h('b', null, rec), U.copyBtn('Copiar código', rec, { sm: true })));
+    J.sheet({ title: 'Guarde seu código de recuperação', body: body, actions: [{ label: 'Já guardei', kind: 'primary', onClick: function () { var a = A.state.acct(); if (a) { delete a.rec; A.state.setAcct(a); } if (done) done(); } }, { label: 'Ver depois', onClick: function () { if (done) done(); } }] });
+  }
+  function recoverFlow(after) {
+    var id = h('input', { class: 'inp', placeholder: 'JS-XXXXX-XXXXX', autocapitalize: 'characters', spellcheck: 'false', autocomplete: 'off' }), rc = h('input', { class: 'inp', placeholder: 'XXXXXX-XXXXXX-XXXXXX-XXXXXX', autocapitalize: 'characters', spellcheck: 'false', autocomplete: 'off' }), out = h('div');
+    var go = U.btn('Recuperar', { onClick: function () {
+      go.disabled = true; J.empty(out); out.appendChild(msgBox('checking'));
+      A.client.recover(id.value, rc.value).then(function (r) {
+        go.disabled = false; J.empty(out);
+        if (!r.ok) return out.appendChild(r.code === 'bad_recovery' ? h('div', { class: 'ky-msg bad' }, h('b', null, 'Não foi possível recuperar'), h('span', null, r.message)) : msgBox(r.code));
+        return A.sync.pull('merge').then(function (p) { J.closeLayer(); J.toast(p.ok ? 'Conta e progresso recuperados' : 'Conta recuperada', 'ok'); if (after) after(); });
+      });
+    } });
+    J.sheet({ title: 'Recuperar conta', body: h('div', { class: 'stack tight' }, h('p', { class: 'note' }, 'Digite o ID da conta e o código de recuperação que você guardou. O progresso salvo na conta volta junto, sem apagar o que já está neste aparelho.'), id, rc, out, go) });
+  }
+  function serverForm() {
+    var inp = h('input', { class: 'inp', placeholder: 'https://seu-servidor.com/api/app', value: A.state.cfg().endpoint || A.DEFAULT_ENDPOINT || '', autocapitalize: 'none', spellcheck: 'false' }), out = h('div');
+    return h('div', { class: 'stack tight' }, h('p', { class: 'note' }, 'Endereço do servidor de KEYs (JHÔNATA SENSI — KEY MANAGER). Fica salvo só neste aparelho.'), inp,
+      h('div', { class: 'row gap' },
+        U.btn('Salvar', { sm: true, onClick: function () { A.state.setEndpoint(inp.value); J.toast(A.configured() ? 'Servidor salvo' : 'Endereço inválido: use https://', A.configured() ? 'ok' : 'warn'); J.router.render(); } }),
+        U.btn('Testar conexão', { sm: true, kind: 'ghost', onClick: function () {
+          J.empty(out); var base = A.endpoint(); if (!base) return out.appendChild(msgBox('not_configured'));
+          fetch(base.replace(/\/app$/, '') + '/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { out.appendChild(j && j.ok ? h('div', { class: 'ky-msg ok' }, h('b', null, 'Servidor respondeu'), h('span', null, 'Conexão OK.')) : msgBox('error')); }, function () { out.appendChild(msgBox('offline')); });
+        } })), out);
+  }
+
+  /* =========================================================== ATIVAR */
+  J.router.add('ativar', {
+    title: 'Ativar acesso', parent: 'menu', tab: 'menu',
+    render: function (page, ctx) {
+      var next = ctx.query.next || 'menu';
+      page.appendChild(h('div', { class: 'ky-hero' }, h('img', { src: 'images/logo.png', alt: '', width: 72, height: 72 }), h('h2', { class: 'h-page' }, 'Ative seu acesso'), h('p', { class: 'lead' }, 'Digite a KEY que você recebeu. A conferência é feita no servidor.')));
+      var inp = h('input', { class: 'inp ky-inp', placeholder: 'JSEN-XXXX-XXXX-XXXX-XXXX', autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'KEY' }), ind = h('div', { class: 'ky-ind idle' }, h('i'), h('span', null, 'Aguardando a KEY')), out = h('div');
+      function setInd(k, t) { ind.className = 'ky-ind ' + k; ind.lastChild.textContent = t; }
+      var btn;
+      function finish(r) {
+        btn.disabled = false; J.empty(out);
+        out.appendChild(msgBox(r.code));
+        if (r.ok) {
+          setInd('ok', 'KEY confirmada pelo servidor'); J.vibe && J.vibe(20); if (A.configured()) A.sync.push(true);
+          var a = A.state.acct(), go = function () { J.router.go(next === 'ativar' ? 'menu' : (A.state.effective() === 'valid' ? 'minha-key' : next)); };
+          if (a && a.rec) recoverySheet(a.rec, a.id, go); else setTimeout(go, 900);
+        } else setInd(r.code === 'offline' || r.code === 'not_configured' ? 'warn' : 'bad', M.get(r.code).title);
+      }
+      btn = U.btn('ATIVAR KEY', { cls: 'cta', block: true, onClick: function () {
+        var key = inp.value.trim(); if (!key) { setInd('bad', 'Digite a KEY'); return inp.focus(); }
+        if (!A.configured()) { setInd('warn', 'Servidor não configurado'); J.empty(out); out.appendChild(msgBox('not_configured')); return; }
+        btn.disabled = true; setInd('wait', 'Consultando o servidor…'); J.empty(out);
+        var prep = A.state.acct() ? Promise.resolve({ ok: true }) : A.client.register('');
+        prep.then(function (reg) { if (!reg.ok) return reg; return A.client.activate(key); }).then(finish);
+      } });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+      page.appendChild(h('div', { class: 'panel stack' }, inp, ind, btn, out));
+      page.appendChild(h('div', { class: 'row gap mt2' }, U.btn('Já tenho conta · recuperar', { kind: 'ghost', sm: true, onClick: function () { recoverFlow(function () { J.router.go(A.state.effective() === 'valid' ? next : 'minha-key'); }); } }), A.state.acct() ? U.link('#/minha-key', 'Minha KEY') : null));
+      page.appendChild(h('div', { class: 'mt2' }, U.fold('Servidor de KEYs', serverForm(), !A.configured())));
+      if (A.configured() && A.state.acct()) A.refresh().then(function (r) { if (r.ok && A.state.effective() === 'valid') J.router.go('minha-key', true); else if (r.code === 'account_lost') out.appendChild(msgBox('account_lost')); });
+    }
+  });
+
+  /* =========================================================== MINHA KEY */
+  J.router.add('minha-key', {
+    title: 'Minha KEY', parent: 'conta', tab: 'menu',
+    render: function (page) {
+      var box = h('div', { class: 'stack' }); page.appendChild(box);
+      function draw(note) {
+        J.empty(box);
+        var s = A.state.get(), eff = A.state.effective(), acct = A.state.acct(), left = s.permanent ? null : (s.expiresAt ? Math.max(0, Math.ceil((s.expiresAt - A.state.now()) / DAY)) : null);
+        var head = { valid: s.permanent ? 'ACESSO PERMANENTE' : 'SEU ACESSO ESTÁ ATIVO', expired: 'SUA KEY EXPIROU', revoked: 'SUA KEY FOI REVOGADA', inactive: 'SEM KEY ATIVA' }[eff];
+        var tone = eff === 'valid' ? 'ok' : eff === 'inactive' ? 'dim' : 'bad';
+        box.appendChild(h('div', { class: 'ky-status ' + tone }, h('small', null, 'Minha KEY'), h('h2', null, head),
+          eff === 'valid' && !s.permanent ? h('p', null, s.plan ? 'Plano: ' + s.plan + (s.plan === 1 ? ' dia' : ' dias') : '') : null,
+          eff === 'valid' && !s.permanent ? h('p', { class: 'ky-left' }, left === 0 ? 'Sua KEY expira hoje.' : (left === 1 ? 'Falta 1 dia' : 'Faltam ' + left + ' dias') + ' para sua KEY expirar.') : null,
+          eff === 'expired' ? h('p', null, 'Ative uma nova KEY para continuar.') : null));
+        var rows = [['Status', { valid: 'Ativa', expired: 'Expirada', revoked: 'Revogada', inactive: 'Sem KEY' }[eff]], ['Tipo de KEY', s.keyHint ? (s.permanent ? 'Permanente' : (s.plan || '?') + ' dias') : '—'], ['KEY', s.keyHint ? '••••-••••-••••-••••-' + s.keyHint : '—'], ['Ativada em', fmtD(s.activatedAt)], ['Expira em', s.permanent ? 'Nunca' : fmtD(s.expiresAt)], ['Dias restantes', s.permanent ? '—' : eff === 'valid' ? String(left) : eff === 'inactive' ? '—' : '0'], ['ID da conta', acct ? acct.id : '—']];
+        box.appendChild(h('div', { class: 'panel' }, U.kv(rows)));
+        var info = note || (A.configured() ? (s.checkedAt ? 'Última consulta ao servidor: ' + fmtDT(s.checkedAt) : 'Ainda não consultado.') : 'Servidor de KEYs não configurado.');
+        box.appendChild(h('p', { class: 'note dim' }, info));
+        box.appendChild(h('div', { class: 'row gap' }, U.btn('Atualizar do servidor', { icon: 'refresh', onClick: function (e) { var b = e.currentTarget; b.disabled = true; A.refresh().then(function (r) { draw(r.ok ? null : M.get(r.code).title + ' — ' + M.get(r.code).text + ' Mostrando o último status conhecido.'); if (r.ok) J.toast('Atualizado', 'ok'); else J.toast(M.get(r.code).title, 'warn'); }); } }), U.link('#/ativar', 'Ativar outra KEY', 'ghost')));
+        if (s.history.length) box.appendChild(h('div', { class: 'panel' }, h('h3', { class: 'mini' }, 'Histórico de renovações'), h('div', { class: 'stack tight' }, s.history.map(function (e) { return h('div', { class: 'ky-hrow' }, h('b', null, EVT[e.type] || e.type), h('span', null, e.days ? '+' + e.days + ' dias' : ''), h('small', null, fmtDT(e.ts))); }))));
+        if (acct) {
+          var conta = h('div', { class: 'stack tight' }, h('p', { class: 'note' }, 'Seu progresso (sensibilidades, perfis, HUD, Sensi Lab, preferências) pode ficar salvo na conta para reinstalar ou trocar de aparelho.'),
+            acct.rec ? h('div', { class: 'ky-code' }, h('small', null, 'Código de recuperação (guarde e depois toque em "Já guardei")'), h('b', null, acct.rec), h('div', { class: 'row gap' }, U.copyBtn('Copiar', acct.rec, { sm: true }), U.btn('Já guardei', { sm: true, kind: 'ghost', onClick: function () { delete acct.rec; A.state.setAcct(acct); draw(); } }))) : null,
+            h('div', { class: 'row gap' },
+              U.btn('Salvar progresso agora', { sm: true, onClick: function () { A.sync.push(true).then(function (r) { J.toast(r.ok ? 'Progresso salvo na conta' : (r.code === 'too_big' ? 'Dados grandes demais para a conta' : M.get(r.code).title), r.ok ? 'ok' : 'warn'); draw(); }); } }),
+              U.btn('Restaurar da conta', { sm: true, kind: 'ghost', onClick: function () { J.confirm('Restaurar da conta?', 'Os dados salvos na conta serão mesclados com os deste aparelho. Nada que você já tem é apagado.', 'Restaurar').then(function (ok) { if (ok) A.sync.pull('merge').then(function (r) { J.toast(r.ok ? 'Progresso restaurado' : (r.code === 'no_data' ? 'Nada salvo na conta ainda' : M.get(r.code).title), r.ok ? 'ok' : 'warn'); }); }); } })),
+            h('div', { class: 'row gap' }, U.btn('Novo código de recuperação', { sm: true, kind: 'ghost', onClick: function () { J.confirm('Gerar novo código?', 'O código antigo deixa de funcionar.', 'Gerar').then(function (ok) { if (ok) A.client.rotateRecovery().then(function (r) { if (r.ok) draw(); else J.toast(M.get(r.code).title, 'warn'); }); }); } }), U.btn('Recuperar outra conta', { sm: true, kind: 'ghost', onClick: function () { recoverFlow(function () { draw(); }); } })),
+            J.store.get('access.sync', {}).at ? h('p', { class: 'note dim' }, 'Último salvamento na conta: ' + fmtDT(J.store.get('access.sync', {}).at)) : null);
+          box.appendChild(U.fold('Conta e progresso', conta, !!acct.rec));
+        } else box.appendChild(h('div', { class: 'row gap' }, U.btn('Recuperar conta', { kind: 'ghost', sm: true, onClick: function () { recoverFlow(function () { draw(); }); } })));
+        box.appendChild(U.fold('Servidor de KEYs', serverForm(), !A.configured()));
+      }
+      draw();
+      if (A.configured() && A.state.acct()) A.refresh().then(function () { if (document.body.contains(box)) draw(); });
+    }
+  });
+
+  /* =========================================================== segundo plano */
+  var last = 0;
+  function check(force) {
+    if (!A.configured() || !A.state.acct()) return;
+    if (!force && Date.now() - last < 60000) return; last = Date.now();
+    A.refresh().then(function (r) {
+      if (r.ok) { A.sync.push(false); }
+      var p = J.router.parse().path; if (!A.guard.allowsRoute(p)) J.router.render();
+    });
+  }
+  J.bus.on('ready', function () { check(true); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); else if (A.configured() && A.state.acct()) A.sync.push(false); });
+  setInterval(function () { if (A.configured() && A.state.acct() && !A.guard.allowsRoute(J.router.parse().path)) J.router.render(); }, 60000);
+})();

@@ -36,6 +36,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       data: { input: { mode: 'x1' }, device: { id: 'y', name: 'Moto G' }, values: { geral: 170, redDot: 178, scope2x: 160, scope4x: 140, awm: 100, look: 60 }, meta: { scale: 200, game: 'Free Fire', device: 'Moto G', modeLabel: 'X1', purposeLabel: 'Capa no X1', styleLabel: 'Rápida' } } }];
   await page.addInitScript((d) => {
     if (!localStorage.getItem('__seeded')) {
+      localStorage.setItem('jhs.access.cfg', JSON.stringify({ endpoint: '', off: true }));
       localStorage.setItem('jhs.saved', JSON.stringify(d.saved)); localStorage.setItem('jhs.history', JSON.stringify([d.saved[1]]));
       localStorage.setItem('jhs.settings', JSON.stringify({ theme: 'amoled', motion: 'reduced', haptics: false }));
       localStorage.setItem('jhs.player', JSON.stringify({ name: 'Teste' }));
@@ -317,7 +318,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   noErr('perfil sem erros');
   await go('avisos'); ok(await page.locator('.notice').count() >= 1, 'avisos internos listados'); noErr('avisos sem erros');
   await go('ajuda'); ok(await page.locator('details.fold, .tool').count() >= 5, 'ajuda: tutoriais'); noErr('ajuda sem erros');
-  await go('novidades'); const nv = await page.locator('.page').innerText(); ok(/10\.0/.test(nv) && !/10\.[1-9]|\b11\./.test(nv), 'novidades: só a versão implementada'); noErr('novidades sem erros');
+  await go('novidades'); const nv = await page.locator('.page').innerText(); ok(/10\.1/.test(nv) && /10\.0/.test(nv) && !/\b11\./.test(nv), 'novidades: só versões implementadas'); noErr('novidades sem erros');
   console.log('# 10.0: central, treino por área, duplicar, acesso');
   for (const c of ['des', 'est', 'bat', 'arm', 'rec', 'jog']) { await go('central?c=' + c); await page.waitForTimeout(250); ok((await page.locator('.page').innerText()).length > 120 && !/NaN|undefined/.test(await page.locator('.page').innerText()), 'central: aba ' + c); }
   ok(await page.locator('.seg button').count() === 6, 'central: 6 categorias');

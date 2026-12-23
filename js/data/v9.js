@@ -245,6 +245,13 @@
 
   /* ---------------------------------------------------------- novidades */
   D.CHANGELOG = [
+    { v: '10.1.0', date: '2026-12-23', title: 'Sistema oficial de KEYs', items: [
+      ['Novo', 'Tela "Ative seu acesso": a KEY é conferida pelo servidor KEY Manager, nunca no aparelho.'],
+      ['Novo', 'Aba Minha KEY com status, plano, dias restantes, ID da conta e histórico de renovações.'],
+      ['Novo', 'Conta com código de recuperação e progresso salvo no servidor, para reinstalar ou trocar de aparelho.'],
+      ['Melhoria', 'Atualizar o app não apaga seus dados nem pede a KEY de novo quando o acesso continua válido.'],
+      ['Melhoria', 'Sem servidor configurado, nenhuma função é bloqueada.']
+    ] },
     { v: '10.0.0', date: '2026-12-22', title: 'JHÔNATA SENSI 10.0', items: [
       ['Novo', 'Tela inicial redesenhada: cartão principal do gerador, atalhos e indicadores com os seus dados reais.'],
       ['Novo', 'Gerador em quatro etapas (aparelho, perfil, ajustes e resumo), com DPI e preferência de mira no próprio fluxo.'],

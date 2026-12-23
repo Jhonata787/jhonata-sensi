@@ -69,6 +69,7 @@
     conta: {
       title: 'Minha conta', kicker: 'Minha conta', head: ['Seus ', 'dados'], lead: 'Histórico, favoritos, backup, compartilhamento e estatísticas. Tudo fica só neste aparelho.',
       groups: [{ g: 'Conta', items: [
+        { href: 'minha-key', icon: 'shield', t: 'Minha KEY', d: 'Status do acesso, validade, conta e progresso salvo no servidor.' },
         { href: 'historico', icon: 'history', t: 'Histórico', d: 'O que você gerou e copiou recentemente.' },
         { href: 'minhas?f=fav', icon: 'star', t: 'Favoritos', d: 'As sensibilidades que você marcou como favoritas.' },
         { href: 'backup', icon: 'upload', t: 'Backup 9.0', d: 'Exportar e importar seus dados, com validação.' },
@@ -218,7 +219,7 @@
     'c-sensi': ['sensi', 'calibrar', 'minhas', 'arma', 'analisador', 'assistente', 'comparar', 'evolucao', 'estilo', 'guia', 'fullred'],
     'c-lab': ['lab', 'toque', 'aparelhos', 'treino'],
     'c-otimizar': ['brevent', 'brevent-lib', 'desempenho', 'fps', 'saude', 'conexao', 'regedit', 'regedit-cat', 'regedit-perfil', 'regedit-reset', 'regedit-adb', 'liso', 'otimizar'],
-    mais: ['hud9', 'hud', 'dpi', 'perfil', 'temas', 'historico', 'salvos', 'backup', 'compartilhar', 'ajuda', 'novidades', 'avisos', 'config', 'sobre', 'instalar', 'privacidade', 'c-pers', 'c-conta', 'c-suporte']
+    mais: ['hud9', 'hud', 'dpi', 'perfil', 'temas', 'historico', 'salvos', 'backup', 'compartilhar', 'ajuda', 'novidades', 'avisos', 'config', 'sobre', 'instalar', 'privacidade', 'c-pers', 'c-conta', 'c-suporte', 'minha-key', 'ativar']
   };
   Object.keys(TAB).forEach(function (tab) { TAB[tab].forEach(function (p) { if (J.router.routes[p]) J.router.routes[p].tab = tab; }); });
 
