@@ -63,7 +63,7 @@ let n = 0; const ok = x => { n++; console.log('  ok  ' + x); };
   /* atualização do app não apaga nada */
   const r = await newCtx(); await r.goto(APP + '/#/menu'); await waitApp(r); await setEndpoint(r, API);
   await r.evaluate(() => { JS.store.set('player.cfg', { nick: 'Local' }); JS.store.set('app.ver', '9.0.0'); });
-  await r.reload(); await waitApp(r); assert.equal((await r.evaluate(() => JS.store.get('player.cfg', {}).nick)), 'Local'); assert.equal(await r.evaluate(() => JS.store.get('app.ver')), '10.2.0'); ok('atualização de versão preserva os dados locais');
+  await r.reload(); await waitApp(r); assert.equal((await r.evaluate(() => JS.store.get('player.cfg', {}).nick)), 'Local'); assert.equal(await r.evaluate(() => JS.store.get('app.ver')), '10.3.0'); ok('atualização de versão preserva os dados locais');
 
   /* limite de aparelhos: a KEY tem 1 vaga → o 2º aparelho é bloqueado com a mensagem certa */
   const s = await newCtx(); await s.goto(APP + '/#/ativar'); await waitApp(s); await setEndpoint(s, API); await s.reload(); await waitApp(s);

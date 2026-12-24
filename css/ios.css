@@ -1,0 +1,91 @@
+/* JHÔNATA SENSI 10.3 — camada visual "vidro" (carrega por último) */
+:root{
+  --fd:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:20px;--r2:14px;--r3:12px;--tb:54px;--tab:84px;
+  --glass:rgba(28,28,36,.52);--glass-ln:rgba(255,255,255,.09);--hi:rgba(255,255,255,.14);
+  --spring:cubic-bezier(.34,1.4,.5,1);
+}
+[data-theme="light"]{--glass:rgba(255,255,255,.62);--glass-ln:rgba(0,0,0,.08);--hi:rgba(255,255,255,.9)}
+body{background:radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--red) 16%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{display:none}
+.brk::before,.brk::after{display:none}
+
+/* tipografia */
+.h-page{font:700 30px/1.1 var(--fd);letter-spacing:-.02em;text-transform:none}
+.h-sec h2{font:700 17px/1.2 var(--fd);letter-spacing:-.01em;text-transform:none}
+.h-sec::after{display:none}.h-sec .n{display:none}
+.kicker{letter-spacing:.1em;font-size:10.5px}
+.tb-title{font:700 18px/1.1 var(--fd);letter-spacing:-.01em;text-transform:none}
+.tb-brand b{font:700 17px/1 var(--fd);letter-spacing:-.01em}
+.hero-t,.home-hero h1{font-family:var(--fd);letter-spacing:-.02em;text-transform:none}
+.btn,.ghost,.seg button{text-transform:none;letter-spacing:.005em;font-size:15px}
+.btn.sm,.ghost.sm,.seg button{font-size:13px}
+.chip{letter-spacing:0}
+
+/* topo em vidro */
+.topbar{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-bottom:1px solid var(--glass-ln)}
+.topbar::after{display:none}
+.tb-back,.tb-act{border-radius:50%}
+
+/* superfícies */
+.panel,.qcard,.tool,.catcard,.hero,.callout{border-radius:var(--r);border-color:var(--glass-ln);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012)),var(--s1);box-shadow:0 1px 0 var(--hi) inset,0 8px 24px -14px rgba(0,0,0,.6)}
+[data-theme="light"] .panel,[data-theme="light"] .qcard,[data-theme="light"] .tool,[data-theme="light"] .catcard,[data-theme="light"] .hero{background:var(--s1)}
+.callout{border-left-width:1px}
+.hero,.home-hero{background:linear-gradient(160deg,color-mix(in srgb,var(--red) 18%,var(--s2)),var(--s1) 70%)}
+.home-hero{border:1px solid var(--glass-ln);border-radius:24px;padding:18px 18px 16px!important}
+.home-hero::after{display:block;opacity:.5}
+.qcard{transition:transform .25s var(--spring),background .2s}
+.qcard.hot{border-color:color-mix(in srgb,var(--red) 55%,transparent)}
+
+/* botões */
+.btn{clip-path:none!important;border-radius:16px;min-height:52px;background:linear-gradient(180deg,color-mix(in srgb,var(--red2) 55%,var(--red)),var(--red));box-shadow:0 1px 0 rgba(255,255,255,.28) inset,0 10px 22px -10px var(--red);transition:transform .28s var(--spring),filter .2s,box-shadow .2s}
+.btn.sm{border-radius:13px}
+.btn:active{transform:scale(.965);filter:brightness(.94);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 4px 10px -6px var(--red)}
+.btn.ok{background:#1f9d6b;box-shadow:none}
+.ghost,.ibtn{border-radius:14px;border-color:var(--glass-ln);background:rgba(255,255,255,.04);transition:transform .25s var(--spring),background .2s}
+.ibtn{border-radius:50%}
+.ghost:active,.ibtn:active{transform:scale(.95)}
+.ghost.on,.ibtn.on,.chip.on{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
+.chip{border-radius:999px;border-color:var(--glass-ln)}
+.seg{border-radius:14px;border-color:var(--glass-ln);padding:3px;gap:2px;background:rgba(255,255,255,.04)}
+.seg button{border:0!important;border-radius:11px;transition:background .25s,color .2s}
+.seg button.on{background:var(--s3);box-shadow:0 1px 0 var(--hi) inset,0 2px 8px rgba(0,0,0,.35)}
+.seg button.on::after{display:none}
+.in,.sel{border-radius:14px;border-color:var(--glass-ln);background:rgba(255,255,255,.05)}
+
+/* transição de página */
+.page{animation:pgIn .38s var(--spring) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(14px) scale(.992)}to{opacity:1;transform:none}}
+
+/* ============ BARRA INFERIOR FLUTUANTE ============ */
+.tabbar{
+  left:12px;right:12px;bottom:calc(var(--sab) + 12px);height:64px;padding:6px;border-radius:26px;display:block;
+  background:var(--glass);border:1px solid var(--glass-ln);
+  -webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
+  box-shadow:0 1px 0 var(--hi) inset,0 -1px 0 rgba(0,0,0,.18) inset,0 18px 40px -14px rgba(0,0,0,.7),0 2px 8px rgba(0,0,0,.25);
+  max-width:460px;margin:0 auto;
+}
+[data-theme="amoled"] .tabbar{background:rgba(14,14,18,.55)}
+.tb-items{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:100%}
+.tb-pill{
+  position:absolute;top:0;left:0;height:100%;width:20%;border-radius:20px;pointer-events:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--red) 30%,transparent),color-mix(in srgb,var(--red) 14%,transparent));
+  box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 0 0 1px color-mix(in srgb,var(--red2) 28%,transparent);
+  transition:transform .46s var(--spring),opacity .2s;opacity:0;will-change:transform;
+}
+.tabbar.rdy .tb-pill{opacity:1}
+.tabbar a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;border-radius:20px;color:var(--ink3);font:700 10px/1 var(--fb);letter-spacing:.01em;text-transform:none;-webkit-tap-highlight-color:transparent;transition:color .25s}
+.tabbar a:active{background:none}
+.tabbar a:active .ico{transform:scale(.88)}
+.tabbar a .ico{width:24px;height:24px;stroke-width:1.6;transition:transform .4s var(--spring),color .25s;--fo:0}
+.tabbar a.on{color:var(--ink)}
+.tabbar a.on .ico{color:var(--red2);--fo:.22;transform:translateY(-1px) scale(1.08)}
+.tabbar a.on::before{display:none}
+.tabbar a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:340px){.tabbar{left:8px;right:8px}.tabbar a{font-size:9px}}
+@media (max-height:420px) and (orientation:landscape){.tabbar{height:54px}.tabbar a span{display:none}}
+body.immersive .tabbar{display:none}
+.wz-nav{bottom:calc(var(--tab) + var(--sab) + 4px)!important}
+.toast{bottom:calc(var(--tab) + var(--sab) + 6px)!important}
+[data-motion="reduced"] .tb-pill,[data-motion="reduced"] .page{transition:none;animation:none}
+@media (prefers-reduced-motion:reduce){[data-motion="auto"] .tb-pill{transition:none}[data-motion="auto"] .page{animation:none}}

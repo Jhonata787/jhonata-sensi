@@ -2,10 +2,11 @@
    A lista de arquivos e a versão do cache são geradas por tools/atualizar-cache.py */
 
 // <ATUALIZAR-CACHE:INICIO> (gerado por tools/atualizar-cache.py - nao edite a mao)
-const VERSAO = 'vd7431ee9ea';
+const VERSAO = 'v0356f4de78';
 const ARQUIVOS = [
   './',
   './css/hud.css',
+  './css/ios.css',
   './css/mega.css',
   './css/menu.css',
   './css/pages.css',

@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/regedit.css">
 <link rel="stylesheet" href="css/mega.css">
 <link rel="stylesheet" href="css/v9.css">
+<link rel="stylesheet" href="css/ios.css">
 </head>
 <body data-route="">
 
@@ -36,7 +37,7 @@
       <span class="ring r1"></span><span class="ring r2"></span>
       <img src="images/logo.png" alt="" width="128" height="128">
     </div>
-    <h1 class="splash-name"><span>JHÔNATA</span><span class="sl">SENSI <em class="v9tag">10.2</em></span></h1>
+    <h1 class="splash-name"><span>JHÔNATA</span><span class="sl">SENSI <em class="v9tag">10.3</em></span></h1>
     <p class="splash-tag">A plataforma completa para jogadores de Free Fire</p>
   </div>
   <div class="splash-load">
@@ -51,7 +52,7 @@
     <a class="tb-back" id="btn-back" href="#/menu" aria-label="Voltar ao menu"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg></a>
     <div class="tb-brand" id="tb-brand">
       <img src="images/logo.png" alt="" width="30" height="30">
-      <b>JHÔNATA <em>SENSI</em></b><i class="v9chip">10.2</i>
+      <b>JHÔNATA <em>SENSI</em></b><i class="v9chip">10.3</i>
     </div>
     <h1 class="tb-title" id="page-title"></h1>
     <a class="tb-ava" href="#/conta-perfil" id="tb-ava" aria-label="Meu perfil" hidden></a>
@@ -60,13 +61,13 @@
 
   <main id="view" class="view" tabindex="-1"></main>
 
-  <nav class="tabbar" id="tabbar" aria-label="Navegação principal">
-    <a href="#/menu" data-tab="menu"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>Início</span></a>
-    <a href="#/c-sensi" data-tab="c-sensi"><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg><span>Sensi</span></a>
-    <a href="#/c-lab" data-tab="c-lab"><svg class="ico" aria-hidden="true"><use href="#i-flask"/></svg><span>Lab</span></a>
-    <a href="#/c-otimizar" data-tab="c-otimizar"><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg><span>Otimizar</span></a>
-    <a href="#/mais" data-tab="mais"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span>Mais</span></a>
-  </nav>
+  <nav class="tabbar" id="tabbar" aria-label="Navegação principal"><div class="tb-items"><span class="tb-pill" aria-hidden="true"></span>
+    <a href="#/menu" data-tab="menu"><svg class="ico" aria-hidden="true"><use href="#i-t-home"/></svg><span>Início</span></a>
+    <a href="#/c-sensi" data-tab="c-sensi"><svg class="ico" aria-hidden="true"><use href="#i-t-sensi"/></svg><span>Sensi</span></a>
+    <a href="#/c-lab" data-tab="c-lab"><svg class="ico" aria-hidden="true"><use href="#i-t-lab"/></svg><span>Lab</span></a>
+    <a href="#/c-otimizar" data-tab="c-otimizar"><svg class="ico" aria-hidden="true"><use href="#i-t-opt"/></svg><span>Otimizar</span></a>
+    <a href="#/mais" data-tab="mais"><svg class="ico" aria-hidden="true"><use href="#i-t-more"/></svg><span>Mais</span></a>
+  </div></nav>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -77,6 +78,11 @@
 <!-- ÍCONES (traço único, 24px) -->
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
   <defs>
+    <symbol id="i-t-home" viewBox="0 0 24 24"><path style="fill:currentColor;fill-opacity:var(--fo,0);stroke:none" d="M4.5 10.6 12 4.2l7.5 6.4V19a1.5 1.5 0 0 1-1.5 1.5h-3v-5.2a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.2H6A1.5 1.5 0 0 1 4.5 19z"/><path d="M3.5 11 12 3.8 20.5 11M6 9.4V19a1.5 1.5 0 0 0 1.5 1.5h2.2v-5a1.3 1.3 0 0 1 1.3-1.3h2a1.3 1.3 0 0 1 1.3 1.3v5h2.2A1.5 1.5 0 0 0 18 19V9.4"/></symbol>
+    <symbol id="i-t-sensi" viewBox="0 0 24 24"><circle style="fill:currentColor;fill-opacity:var(--fo,0);stroke:none" cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4"/><circle cx="12" cy="12" r="1.2" style="fill:currentColor;stroke:none"/></symbol>
+    <symbol id="i-t-lab" viewBox="0 0 24 24"><path style="fill:currentColor;fill-opacity:var(--fo,0);stroke:none" d="M10 10.2 5.6 17.6A2.2 2.2 0 0 0 7.5 21h9a2.2 2.2 0 0 0 1.9-3.4L14 10.2z"/><path d="M9 3.5h6M10 3.5v6.7l-4.4 7.4A2.2 2.2 0 0 0 7.5 21h9a2.2 2.2 0 0 0 1.9-3.4L14 10.2V3.5M8.4 15h7.2"/></symbol>
+    <symbol id="i-t-opt" viewBox="0 0 24 24"><path style="fill:currentColor;fill-opacity:var(--fo,0);stroke:none" d="M13.2 2.8 5.4 13.2h5.3l-.9 8 7.8-10.5h-5.3z"/><path d="M13.2 2.8 5.4 13.2h5.3l-.9 8 7.8-10.5h-5.3z"/></symbol>
+    <symbol id="i-t-more" viewBox="0 0 24 24"><g style="fill:currentColor;fill-opacity:var(--fo,0);stroke:none"><rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/></g><rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/></symbol>
     <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><path d="M12 2.4v4.6M12 17v4.6M2.4 12H7M17 12h4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-rank" viewBox="0 0 24 24"><path d="M12 3l7 2.8v5.4c0 4.3-2.9 7.7-7 9.8-4.1-2.1-7-5.5-7-9.8V5.8L12 3z"/><path d="M8.8 11l3.2-2.8 3.2 2.8M8.8 14.4l3.2-2.8 3.2 2.8"/></symbol>
     <symbol id="i-duel" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/><circle cx="12" cy="12" r="3.4"/></symbol>

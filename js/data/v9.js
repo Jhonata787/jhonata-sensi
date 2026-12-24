@@ -245,6 +245,11 @@
 
   /* ---------------------------------------------------------- novidades */
   D.CHANGELOG = [
+    { v: '10.3.0', date: '2026-12-24', title: 'Visual em vidro', items: [
+      ['Novo', 'Barra inferior flutuante em vidro, com cinco ícones redesenhados e um indicador que desliza suavemente até a aba escolhida.'],
+      ['Novo', 'Cor roxa como identidade padrão (quem já escolheu outra cor mantém a sua em Configurações).'],
+      ['Melhoria', 'Topo em vidro, cartões e botões arredondados, tipografia mais limpa e transições de página mais suaves.']
+    ] },
     { v: '10.2.0', date: '2026-12-24', title: 'Perfil, aparelhos e atualização automática', items: [
       ['Novo', 'Foto e nome do seu perfil (definidos pelo administrador) aparecem numa bolinha no topo; toque para abrir seu perfil completo.'],
       ['Novo', 'Meu perfil mostra plano, ativação, vencimento, dias restantes, dispositivos e Minhas estatísticas (contagens reais do app).'],

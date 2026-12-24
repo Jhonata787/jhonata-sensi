@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var JS = (window.JS = window.JS || {});
-  JS.VERSION = '10.2.0';
+  JS.VERSION = '10.3.0';
   JS.NAME = 'JHÔNATA SENSI 9.0';
   JS.data = JS.data || {};
   JS.tools = {};
@@ -126,7 +126,7 @@
   };
 
   /* ------------------------------------------------------------ configurações */
-  var DEF = { theme: 'dark', motion: 'auto', haptics: true, accent: 'red', intensity: 'normal', cards: 'solid', corners: 'cut' };
+  var DEF = { theme: 'dark', motion: 'auto', haptics: true, accent: 'violet', intensity: 'normal', cards: 'solid', corners: 'cut' };
   JS.settings = {
     get: function () { return Object.assign({}, DEF, JS.store.get('settings', {})); },
     set: function (patch) { var s = Object.assign(JS.settings.get(), patch); JS.store.set('settings', s); JS.settings.apply(); JS.bus.emit('settings', s); return s; },
@@ -338,6 +338,7 @@
       back.setAttribute('aria-label', mod.parent ? 'Voltar' : 'Voltar ao menu');
       var tab = mod.tab || ctx.path;
       JS.$$('#tabbar a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
+      JS.tabPill && JS.tabPill();
       this.ctx = ctx;
       try {
         var res = mod.render(page, ctx);
@@ -425,4 +426,20 @@
   };
 
   JS.settings.apply();
+})();
+
+/* barra inferior: posiciona o indicador deslizante */
+(function () {
+  JS.tabPill = function () {
+    var bar = document.getElementById('tabbar'); if (!bar) return;
+    var pill = bar.querySelector('.tb-pill'), links = bar.querySelectorAll('a'), idx = -1;
+    for (var i = 0; i < links.length; i++) if (links[i].classList.contains('on')) idx = i;
+    if (!pill) return;
+    if (idx < 0) { bar.classList.remove('rdy'); return; }
+    var w = links[idx].offsetWidth, x = links[idx].offsetLeft;
+    pill.style.width = w + 'px';
+    if (!bar.classList.contains('rdy')) { pill.style.transition = 'none'; pill.style.transform = 'translateX(' + x + 'px)'; void pill.offsetWidth; pill.style.transition = ''; bar.classList.add('rdy'); }
+    else pill.style.transform = 'translateX(' + x + 'px)';
+  };
+  window.addEventListener('resize', function () { JS.tabPill(); });
 })();
