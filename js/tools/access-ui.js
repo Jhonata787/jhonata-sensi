@@ -45,6 +45,7 @@
     render: function (page, ctx) {
       var next = ctx.query.next || 'menu';
       page.appendChild(h('div', { class: 'ky-hero' }, h('img', { src: 'images/logo.png', alt: '', width: 72, height: 72 }), h('h2', { class: 'h-page' }, 'Ative seu acesso'), h('p', { class: 'lead' }, 'Digite a KEY que você recebeu. A conferência é feita no servidor.')));
+      var blk = J.store.get('access.block', ''); if (blk) page.appendChild(msgBox(blk));
       var inp = h('input', { class: 'inp ky-inp', placeholder: 'JSEN-XXXX-XXXX-XXXX-XXXX', autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'KEY' }), ind = h('div', { class: 'ky-ind idle' }, h('i'), h('span', null, 'Aguardando a KEY')), out = h('div');
       function setInd(k, t) { ind.className = 'ky-ind ' + k; ind.lastChild.textContent = t; }
       var btn;
@@ -109,6 +110,36 @@
     }
   });
 
+  /* =========================================================== MEU PERFIL (conta) */
+  J.router.add('conta-perfil', {
+    title: 'Meu perfil', parent: 'mais', tab: 'menu',
+    render: function (page) {
+      var box = h('div', { class: 'stack' }); page.appendChild(box);
+      function draw() {
+        J.empty(box);
+        var s = A.state.get(), eff = A.state.effective(), acct = A.state.acct(), P = A.profile.get(), st = A.stats.collect(), dv = s.devices || { used: 0, max: 1 };
+        var left = s.permanent ? null : (s.expiresAt ? Math.max(0, Math.ceil((s.expiresAt - A.state.now()) / DAY)) : null), tone = eff === 'valid' ? 'ok' : eff === 'inactive' ? 'dim' : 'bad';
+        var avatar = P.avatar ? h('img', { class: 'pf-ava', src: P.avatar, alt: '' }) : h('div', { class: 'pf-ava', 'aria-hidden': 'true' }, ((P.name || (acct && acct.nick) || 'J').trim()[0] || 'J').toUpperCase());
+        box.appendChild(h('div', { class: 'pf-hero' }, avatar, h('h2', null, P.name || 'Jogador'), h('small', { class: 'mono' }, (acct && acct.id) || s.accountId || ''), h('span', { class: 'ky-tag ' + tone }, { valid: s.permanent ? 'Acesso permanente' : 'KEY ativa', expired: 'KEY expirada', revoked: 'KEY revogada', inactive: 'Sem KEY' }[eff])));
+        var pct = s.permanent ? 100 : (s.plan && left != null ? Math.max(3, Math.min(100, left / s.plan * 100)) : 0);
+        box.appendChild(h('div', { class: 'panel stack tight' }, h('h3', { class: 'mini' }, 'Minha KEY'),
+          U.kv([['Tipo de plano', s.permanent ? 'Permanente' : (s.plan ? s.plan + (s.plan === 1 ? ' dia' : ' dias') : '—')], ['Data de ativação', fmtD(s.activatedAt)], ['Data de vencimento', s.permanent ? 'Sem vencimento' : fmtD(s.expiresAt)], ['Dias restantes', s.permanent ? '∞' : (left == null ? '—' : String(left))]]),
+          s.permanent ? null : h('div', { class: 'pf-bar' }, h('i', { style: 'width:' + pct + '%' }))));
+        var slots = []; for (var i = 0; i < Math.min(dv.max, 20); i++) slots.push(h('i', { class: i < dv.used ? 'u' : '' }));
+        box.appendChild(h('div', { class: 'panel stack tight' }, h('h3', { class: 'mini' }, 'Dispositivos'), h('div', { class: 'pf-slots' }, slots), U.kv([['Permitidos', String(dv.max)], ['Em uso', String(dv.used)]]), h('p', { class: 'note dim' }, 'O limite é definido pela sua KEY. Para liberar uma vaga, peça ao administrador.')));
+        var max = Math.max.apply(null, st.activity.map(function (x) { return x.n; }).concat([1])), last14 = st.activity.slice(0, 14).reverse();
+        box.appendChild(h('div', { class: 'panel stack tight' }, h('h3', { class: 'mini' }, 'MINHAS ESTATÍSTICAS'),
+          h('div', { class: 'stat-grid' }, [['Sensibilidades salvas', st.saved], ['Gerações realizadas', st.generations], ['Perfis e itens salvos', st.profiles], ['Favoritas', st.favorites]].map(function (r) { return h('div', { class: 'stat' }, h('b', { class: 'mono' }, String(r[1])), h('small', null, r[0])); })),
+          U.kv([['No app desde', st.joinedAt ? fmtD(st.joinedAt) : '—']]),
+          last14.length ? h('div', null, h('small', { class: 'note dim' }, 'Atividade dos últimos dias'), h('div', { class: 'pf-mini' }, last14.map(function (x) { return h('i', { title: x.day + ': ' + x.n, style: 'height:' + Math.max(8, x.n / max * 100) + '%' }); }))) : h('p', { class: 'note dim' }, 'Ainda sem atividade registrada.'),
+          h('p', { class: 'note dim' }, 'Contagens reais dos registros deste aparelho. O app não lê partidas do Free Fire.')));
+        box.appendChild(h('div', { class: 'row gap wrap' }, U.link('#/minha-key', 'Minha KEY'), U.link('#/perfil', 'Dados do jogador'), U.btn('Atualizar do servidor', { sm: true, kind: 'ghost', icon: 'refresh', onClick: function (e) { var b = e.currentTarget; b.disabled = true; A.refresh().then(function () { b.disabled = false; A.stats.push(true); draw(); }); } })));
+      }
+      draw();
+      if (A.configured() && A.state.acct()) A.refresh().then(function () { A.stats.push(false); if (document.body.contains(box)) draw(); });
+    }
+  });
+
   /* =========================================================== ATUALIZAR APP */
   J.router.add('atualizar', {
     title: 'Atualizar app', parent: 'mais', tab: 'menu',
@@ -135,7 +166,7 @@
     if (!A.configured() || !A.state.acct()) return;
     if (!force && Date.now() - last < 60000) return; last = Date.now();
     A.refresh().then(function (r) {
-      if (r.ok) { A.sync.push(false); }
+      if (r.ok) { A.sync.push(false); A.stats.push(false); }
       var p = J.router.parse().path; if (!A.guard.allowsRoute(p)) J.router.render();
     });
   }

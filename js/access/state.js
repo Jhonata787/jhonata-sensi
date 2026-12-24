@@ -5,7 +5,7 @@
   var J = root.JS; if (!J) return;
   var KS = 'access.state', KA = 'access.acct', KC = 'access.cfg', STATUS = ['inactive', 'valid', 'expired', 'revoked'];
   var A = J.access = J.access || {};
-  function blank() { return { status: 'inactive', permanent: false, plan: null, expiresAt: 0, activatedAt: 0, daysLeft: null, keyHint: '', checkedAt: 0, offset: 0, history: [], accountId: '' }; }
+  function blank() { return { status: 'inactive', permanent: false, plan: null, expiresAt: 0, activatedAt: 0, daysLeft: null, keyHint: '', checkedAt: 0, offset: 0, history: [], accountId: '', devices: { used: 0, max: 1 } }; }
   var MAP = { active: 'valid', expired: 'expired', revoked: 'revoked', none: 'inactive' };
   A.state = {
     STATUS: STATUS,
@@ -17,6 +17,7 @@
       o.offset = isFinite(+s.offset) ? +s.offset : 0; o.daysLeft = s.daysLeft == null ? null : +s.daysLeft;
       o.keyHint = typeof s.keyHint === 'string' ? s.keyHint.slice(0, 8) : ''; o.accountId = typeof s.accountId === 'string' ? s.accountId.slice(0, 20) : '';
       o.history = Array.isArray(s.history) ? s.history.slice(0, 30) : [];
+      if (s.devices && +s.devices.max > 0) o.devices = { used: +s.devices.used || 0, max: +s.devices.max };
       return o;
     },
     /* resposta de /status ou /activate do servidor ({access:{...}}) → grava */
@@ -26,7 +27,8 @@
       o.expiresAt = +acc.expiresAt > 0 ? +acc.expiresAt : 0; o.activatedAt = +acc.activatedAt > 0 ? +acc.activatedAt : 0;
       o.daysLeft = acc.daysLeft == null ? null : +acc.daysLeft; o.keyHint = String(acc.keyHint || '').slice(0, 8); o.accountId = String(acc.accountId || '').slice(0, 20);
       o.history = Array.isArray(acc.history) ? acc.history.slice(0, 30) : []; o.checkedAt = Date.now(); o.offset = +acc.serverTime > 0 ? +acc.serverTime - Date.now() : 0;
-      J.store.set(KS, o); if (J.bus && J.bus.emit) J.bus.emit('access:changed', o); return o;
+      if (acc.devices && +acc.devices.max > 0) o.devices = { used: +acc.devices.used || 0, max: +acc.devices.max };
+      J.store.set(KS, o); if (A.profile && acc.profile) A.profile.fromServer(acc.profile); if (J.bus && J.bus.emit) J.bus.emit('access:changed', o); return o;
     },
     clear: function () { J.store.remove(KS); if (J.bus && J.bus.emit) J.bus.emit('access:changed', blank()); },
     /* hora do servidor (corrige relógio errado do aparelho) */

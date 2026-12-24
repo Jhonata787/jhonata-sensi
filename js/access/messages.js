@@ -16,6 +16,8 @@
     offline: { tone: 'warn', title: 'Sem conexão', text: 'Não foi possível conectar ao servidor.' },
     not_configured: { tone: 'dim', title: 'Servidor não configurado', text: 'Informe o endereço do servidor de KEYs para ativar.' },
     account_lost: { tone: 'bad', title: 'Conta não reconhecida', text: 'O servidor não reconhece esta conta. Use "Recuperar conta" com seu ID e código de recuperação.' },
+    devices: { tone: 'warn', title: 'Limite de dispositivos atingido', text: 'Todos os dispositivos permitidos para esta KEY já estão em uso. Peça ao administrador para desvincular um aparelho ou aumentar o limite.' },
+    unlinked: { tone: 'bad', title: 'Aparelho desvinculado', text: 'O administrador desvinculou este aparelho. Entre de novo com seu ID e código de recuperação, se ainda houver vaga.' },
     error: { tone: 'bad', title: 'Erro na consulta', text: 'O servidor respondeu com um erro. Tente novamente em instantes.' }
   };
   var API = { get: function (code) { return M[code] || M.error; }, all: M };

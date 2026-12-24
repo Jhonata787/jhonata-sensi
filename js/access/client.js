@@ -8,10 +8,18 @@
   A.config = { timeoutMs: 12000 };
   A.endpoint = function () { var c = A.state.cfg(); if (c.off) return ''; var e = c.endpoint || A.DEFAULT_ENDPOINT || ''; return /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/)/i.test(e + '/') ? e : ''; };
   A.configured = function () { return !!A.endpoint(); };
+  /* identificador de instalação: aleatório, gerado uma vez e guardado neste aparelho (o servidor só guarda o hash) */
+  A.installId = function () {
+    var id = J.store.get('access.install', ''); if (typeof id === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(id)) return id;
+    var a = new Uint8Array(24), x = ''; id = '';
+    if (root.crypto && root.crypto.getRandomValues) root.crypto.getRandomValues(a); else for (var i = 0; i < 24; i++) a[i] = Math.floor(Math.random() * 256);
+    for (var j = 0; j < a.length; j++) x += (a[j] < 16 ? '0' : '') + a[j].toString(16);
+    id = 'i' + x; J.store.set('access.install', id); return id;
+  };
   function fail(code, extra) { return Promise.resolve(Object.assign({ ok: false, code: code }, extra || {})); }
   function req(method, path, body, authed) {
     var base = A.endpoint(); if (!base) return fail('not_configured');
-    var h = { 'Content-Type': 'application/json' };
+    var h = { 'Content-Type': 'application/json', 'X-Install-Id': A.installId() };
     if (authed) { var a = A.state.acct(); if (!a) return fail('account_lost'); h.Authorization = 'Bearer ' + a.id + '.' + a.secret; }
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, A.config.timeoutMs) : 0;
     return fetch(base + path, { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
@@ -19,6 +27,8 @@
         function () { if (t) clearTimeout(t); return { net: true }; })
       .then(function (x) {
         if (x.net) return { ok: false, code: 'offline' };
+        if (x.http === 401 && authed && x.json.code === 'unlinked') return { ok: false, code: 'unlinked', http: 401, json: x.json };
+        if (x.http === 403 && x.json.code === 'devices') return { ok: false, code: 'devices', http: 403, json: x.json, message: x.json.error };
         if (x.http === 401 && authed) return { ok: false, code: 'account_lost', http: 401, json: x.json };
         if (x.http === 429) return { ok: false, code: 'rate', http: 429, json: x.json };
         if (x.http >= 500) return { ok: false, code: 'error', http: x.http, json: x.json };
@@ -36,6 +46,7 @@
     },
     recover: function (id, code) {
       return req('POST', '/recover', { accountId: String(id || '').trim().toUpperCase(), recovery: String(code || '').trim() }, false).then(function (r) {
+        if (r.code === 'devices') return r;
         if (r.http === 401) return { ok: false, code: 'bad_recovery', message: (r.json && r.json.error) || 'ID ou código incorretos.' };
         if (!r.ok || !r.json.secret) return r.ok ? { ok: false, code: 'error' } : r;
         A.state.setAcct({ id: r.json.accountId, secret: r.json.secret, rec: r.json.recovery, nick: '' });
@@ -59,6 +70,8 @@
       });
     },
     rotateRecovery: function () { return req('POST', '/recovery', {}, true).then(function (r) { if (r.ok && r.json.recovery) { var a = A.state.acct(); if (a) { a.rec = r.json.recovery; A.state.setAcct(a); } return { ok: true, recovery: r.json.recovery }; } return r; }); },
+    avatar: function () { return req('GET', '/avatar', undefined, true); },
+    pushStats: function (s) { return req('PUT', '/stats', s, true); },
     saveData: function (obj) { return req('PUT', '/data', obj, true); },
     loadData: function () { return req('GET', '/data', undefined, true); }
   };
@@ -87,5 +100,13 @@
   };
 
   /* consulta ao abrir o app e ao voltar para ele: atualiza o status; se falhar por rede, mantém o último status conhecido */
-  A.refresh = function () { if (!A.configured() || !A.state.acct()) return Promise.resolve({ ok: false, code: A.configured() ? 'account_lost' : 'not_configured' }); return A.client.status(); };
+  A.refresh = function () {
+    if (!A.configured() || !A.state.acct()) return Promise.resolve({ ok: false, code: A.configured() ? 'account_lost' : 'not_configured' });
+    return A.client.status().then(function (r) {
+      /* aparelho desvinculado (ou sem vaga): perde o acesso aqui; a tela de ativação explica o motivo */
+      if (r.code === 'unlinked' || r.code === 'devices') { J.store.set('access.block', r.code); A.state.clear(); A.state.clearAcct(); if (A.profile) A.profile.clear(); }
+      else if (r.ok) J.store.remove('access.block');
+      return r;
+    });
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

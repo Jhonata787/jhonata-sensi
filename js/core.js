@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var JS = (window.JS = window.JS || {});
-  JS.VERSION = '10.1.0';
+  JS.VERSION = '10.2.0';
   JS.NAME = 'JHÔNATA SENSI 9.0';
   JS.data = JS.data || {};
   JS.tools = {};

@@ -2,7 +2,7 @@
    A lista de arquivos e a versão do cache são geradas por tools/atualizar-cache.py */
 
 // <ATUALIZAR-CACHE:INICIO> (gerado por tools/atualizar-cache.py - nao edite a mao)
-const VERSAO = 'v683fb024aa';
+const VERSAO = 'vd7431ee9ea';
 const ARQUIVOS = [
   './',
   './css/hud.css',
@@ -29,6 +29,7 @@ const ARQUIVOS = [
   './js/access/client.js',
   './js/access/guard.js',
   './js/access/messages.js',
+  './js/access/profile.js',
   './js/access/state.js',
   './js/access/validity.js',
   './js/core.js',

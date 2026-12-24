@@ -245,6 +245,12 @@
 
   /* ---------------------------------------------------------- novidades */
   D.CHANGELOG = [
+    { v: '10.2.0', date: '2026-12-24', title: 'Perfil, aparelhos e atualização automática', items: [
+      ['Novo', 'Foto e nome do seu perfil (definidos pelo administrador) aparecem numa bolinha no topo; toque para abrir seu perfil completo.'],
+      ['Novo', 'Meu perfil mostra plano, ativação, vencimento, dias restantes, dispositivos e Minhas estatísticas (contagens reais do app).'],
+      ['Novo', 'Cada KEY tem um limite de dispositivos controlado pelo servidor; ao atingir, o app explica que todos já estão em uso.'],
+      ['Melhoria', 'O app se atualiza sozinho e tem a tela Atualizar app em Mais.']
+    ] },
     { v: '10.1.0', date: '2026-12-23', title: 'Sistema oficial de KEYs', items: [
       ['Novo', 'Tela "Ative seu acesso": a KEY é conferida pelo servidor KEY Manager, nunca no aparelho.'],
       ['Novo', 'Aba Minha KEY com status, plano, dias restantes, ID da conta e histórico de renovações.'],

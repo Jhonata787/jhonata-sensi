@@ -4,7 +4,7 @@ process.removeAllListeners('warning');
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), assert = require('assert');
 const MGR = process.env.KEY_MANAGER || path.join(__dirname, '..', '..', 'jhonata-sensi-key-manager');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
-const { createApp } = require(path.join(MGR, 'server/index'));
+const { createApp } = require(path.join(MGR, 'tests/worker-harness'));
 const ROOT = path.join(__dirname, '..'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff': 'font/woff', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
 let n = 0; const ok = x => { n++; console.log('  ok  ' + x); };
 (async () => {
@@ -40,7 +40,7 @@ let n = 0; const ok = x => { n++; console.log('  ok  ' + x); };
   /* progresso na conta */
   await p.evaluate(() => { JS.store.set('dpi.cfg', { dpi: 1234, marca: 'teste' }); JS.store.set('player.cfg', { nick: 'Jogador Teste' }); });
   await p.goto(APP + '/#/minha-key'); await waitApp(p); await p.locator('summary:has-text("Conta e progresso")').click(); await p.click('button:has-text("Salvar progresso agora")'); await p.waitForFunction(() => /Progresso salvo/.test(document.getElementById('toast').textContent)); ok('progresso salvo na conta (servidor)');
-  const srv = M.svc.loadData({ id: ACC }); assert.equal(srv.data.data['dpi.cfg'].dpi, 1234); ok('servidor realmente guardou os dados');
+  const ls = await p.evaluate(() => ({ a: JSON.parse(localStorage.getItem('jhs.access.acct')), i: JSON.parse(localStorage.getItem('jhs.access.install')) })); const srv = await (await fetch(API + '/data', { headers: { authorization: 'Bearer ' + ls.a.id + '.' + ls.a.secret, 'x-install-id': ls.i } })).json(); assert.equal(srv.data.data['dpi.cfg'].dpi, 1234); ok('servidor realmente guardou os dados');
 
   /* reuso por outra conta */
   const q = await newCtx(); await q.goto(APP + '/#/ativar'); await waitApp(q); await setEndpoint(q, API); await q.reload(); await waitApp(q);
@@ -63,17 +63,41 @@ let n = 0; const ok = x => { n++; console.log('  ok  ' + x); };
   /* atualização do app não apaga nada */
   const r = await newCtx(); await r.goto(APP + '/#/menu'); await waitApp(r); await setEndpoint(r, API);
   await r.evaluate(() => { JS.store.set('player.cfg', { nick: 'Local' }); JS.store.set('app.ver', '9.0.0'); });
-  await r.reload(); await waitApp(r); assert.equal((await r.evaluate(() => JS.store.get('player.cfg', {}).nick)), 'Local'); assert.equal(await r.evaluate(() => JS.store.get('app.ver')), '10.1.0'); ok('atualização de versão preserva os dados locais');
+  await r.reload(); await waitApp(r); assert.equal((await r.evaluate(() => JS.store.get('player.cfg', {}).nick)), 'Local'); assert.equal(await r.evaluate(() => JS.store.get('app.ver')), '10.2.0'); ok('atualização de versão preserva os dados locais');
 
-  /* recuperação em aparelho novo */
+  /* limite de aparelhos: a KEY tem 1 vaga → o 2º aparelho é bloqueado com a mensagem certa */
   const s = await newCtx(); await s.goto(APP + '/#/ativar'); await waitApp(s); await setEndpoint(s, API); await s.reload(); await waitApp(s);
   await s.evaluate(() => JS.store.set('player.cfg', { nick: 'Já tinha aqui' }));
-  await s.click('button:has-text("Já tenho conta")'); await s.fill('.sheet input >> nth=0', ACC); await s.fill('.sheet input >> nth=1', REC); await s.click('.sheet button:has-text("Recuperar")');
-  await s.waitForFunction(() => /recuperados/.test(document.getElementById('toast').textContent)); ok('conta recuperada em aparelho novo');
+  const doRecover = async () => { await s.click('button:has-text("Já tenho conta")'); await s.fill('.sheet input >> nth=0', ACC); await s.fill('.sheet input >> nth=1', REC); await s.click('.sheet button:has-text("Recuperar")'); };
+  await doRecover(); await s.waitForSelector('.sheet .ky-msg'); assert(/dispositivos permitidos/.test(await s.textContent('.sheet .ky-msg'))); ok('2º aparelho com limite 1: bloqueado com "todos os dispositivos permitidos já estão em uso"');
+  assert.equal((await p.evaluate(async () => (await JS.access.client.status()).code)), 'ok'); ok('o aparelho que já estava vinculado continua funcionando');
+  await s.keyboard.press('Escape'); await s.evaluate(() => { var b = document.querySelector('.sheet .close, .sheet [aria-label="Fechar"]'); if (b) b.click(); });
+
+  /* admin aumenta o limite → o 2º aparelho entra, e o 1º continua valendo */
+  const acc = (await adm('GET', '/accounts/' + ACC)); const keyId = acc.keys[0].id;
+  assert.equal((await adm('POST', '/keys/' + keyId + '/devices', { max: 2 })).maxDevices, 2);
+  await s.reload(); await waitApp(s); await doRecover();
+  await s.waitForFunction(() => /recuperados/.test(document.getElementById('toast').textContent)); ok('limite aumentado pelo admin: conta recuperada em aparelho novo');
   assert.equal(await s.evaluate(() => JS.store.get('dpi.cfg', {}).dpi), 1234); assert.equal(await s.evaluate(() => JS.store.get('player.cfg', {}).nick), 'Já tinha aqui'); ok('progresso voltou sem apagar o que já existia no aparelho');
   await s.goto(APP + '/#/sensi'); await waitApp(s); assert.equal(await hash(s), '#/sensi'); ok('após recuperar a conta, acesso válido continua');
-  await p.evaluate(() => 0); /* conta antiga perdeu o segredo? (recuperação rotaciona) */
-  const st = await p.evaluate(async () => { const r = await JS.access.client.status(); return r.code; }); assert.equal(st, 'account_lost'); ok('aparelho antigo perde acesso à conta após recuperação (segredo rotacionado)');
+  assert.equal((await p.evaluate(async () => (await JS.access.client.status()).code)), 'ok'); ok('com 2 vagas, os dois aparelhos funcionam ao mesmo tempo');
+  const dv = await s.evaluate(() => JS.access.state.get().devices); assert.deepEqual(dv, { used: 2, max: 2 }); ok('app mostra aparelhos em uso/permitidos vindos do servidor');
+
+  /* perfil: nome e foto definidos no painel aparecem no app (bolinha no topo e tela Meu perfil) */
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  assert.equal((await adm('POST', '/accounts/' + ACC + '/profile', { name: 'Fulano Teste', avatar: PNG })).name, 'Fulano Teste');
+  await s.goto(APP + '/#/menu'); await waitApp(s); await s.evaluate(() => JS.access.refresh()); await s.waitForSelector('#tb-ava img', { timeout: 8000 }); ok('bolinha com a foto aparece no topo do app');
+  await s.click('#tb-ava'); await s.waitForSelector('.pf-hero'); const pf = await s.textContent('.pf-hero'); assert(/Fulano Teste/.test(pf) && /KEY ativa/.test(pf)); ok('ao tocar na bolinha abre o perfil completo');
+  const tx = await s.textContent('#view'); assert(/Data de ativação/.test(tx) && /Dias restantes/.test(tx) && /Permitidos/.test(tx) && /MINHAS ESTATÍSTICAS/.test(tx)); ok('perfil mostra plano, datas, dias restantes, aparelhos e estatísticas');
+  await s.evaluate(() => { JS.saved.add({ type: 'sensi', title: 'x', data: { a: 1 } }); JS.stats.inc('gen'); JS.stats.inc('gen'); return JS.access.stats.push(true); }); await new Promise(r => setTimeout(r, 600));
+  const sv = (await adm('GET', '/accounts/' + ACC)).stats; assert.equal(sv.generations >= 2, true); assert.equal(sv.saved, 1); ok('estatísticas reais chegam ao servidor (e ao painel)');
+  await adm('POST', '/accounts/' + ACC + '/profile', { avatar: null }); await s.evaluate(() => JS.access.refresh()); await s.waitForFunction(() => !document.querySelector('#tb-ava img')); ok('foto removida no painel some do app');
+
+  /* admin desvincula o aparelho antigo: ele perde o acesso e o app explica */
+  const dvs = (await adm('GET', '/accounts/' + ACC)).devices; const old = dvs.sort((a, b) => a.linkedAt - b.linkedAt)[0];
+  await adm('POST', '/accounts/' + ACC + '/devices/' + old.id + '/unlink', {});
+  const st = await p.evaluate(async () => (await JS.access.refresh()).code); assert.equal(st, 'unlinked'); await p.goto(APP + '/#/sensi'); await waitApp(p);
+  assert.equal(await hash(p).then(x => x.split('?')[0]), '#/ativar'); assert(/desvinculou este aparelho/.test(await p.textContent('.ky-msg'))); ok('aparelho desvinculado pelo admin perde o acesso e o app explica o motivo');
 
   /* servidor fora do ar */
   const t = await newCtx(); await t.goto(APP + '/#/ativar'); await waitApp(t); await setEndpoint(t, 'http://127.0.0.1:1/api/app'); await t.reload(); await waitApp(t);
