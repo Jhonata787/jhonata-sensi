@@ -1,0 +1,32 @@
+/* Abertura 10.3 — dragão sombrio (vetorial, leve: só opacity/transform) */
+#splash{display:block;background:radial-gradient(90% 55% at 50% 30%,#1a1030 0,#07060b 70%),#050408;padding:0}
+#splash .sp-dragon{position:absolute;left:50%;top:calc(var(--sat) + 4vh);width:min(104vw,520px);height:auto;max-height:62dvh;transform:translateX(-50%);opacity:0;animation:spHead 1.1s .1s var(--ease) forwards}
+.sp-head{transform-origin:50% 40%}
+.sp-eye{opacity:0;animation:spEye .8s .05s ease-out forwards,spPulse 3.4s 1s ease-in-out infinite}
+#splash .sp-smoke{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sp-smoke i{position:absolute;width:90vw;height:40dvh;border-radius:50%;background:radial-gradient(closest-side,rgba(110,70,200,.22),transparent);opacity:0;animation:spSmoke 14s ease-in-out infinite}
+.sp-smoke i:nth-child(1){left:-30vw;top:30dvh;animation-delay:.6s}
+.sp-smoke i:nth-child(2){right:-35vw;top:46dvh;animation-delay:3s;animation-duration:17s;background:radial-gradient(closest-side,rgba(150,30,50,.16),transparent)}
+.sp-smoke i:nth-child(3){left:0;top:12dvh;animation-delay:6s;animation-duration:19s}
+#splash .sp-core{position:absolute;left:0;right:0;top:56dvh;margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px}
+.sp-logo{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);box-shadow:0 0 38px -8px rgba(139,92,246,.55);opacity:0;animation:spUp .6s .55s var(--ease) forwards}
+.sp-logo img{width:64px;height:64px;border-radius:16px}
+.sp-name{margin:18px 0 0;display:flex;flex-direction:column;align-items:center;font:700 clamp(44px,15vw,64px)/.9 "Big Shoulders","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.05em;opacity:0;animation:spUp .6s .7s var(--ease) forwards}
+.sp-name .a{color:#f3efea}
+.sp-name .b{color:#a47cff;letter-spacing:.42em;margin-right:-.42em;font-size:.72em;margin-top:4px}
+.sp-ver{margin-top:14px;font:700 10px/1 var(--fm);letter-spacing:.16em;color:#b093ff;padding:5px 9px;border-radius:99px;border:1px solid rgba(176,147,255,.3);background:rgba(139,92,246,.1);opacity:0;animation:spUp .5s .9s var(--ease) forwards}
+#splash .sp-load{position:absolute;left:50%;bottom:calc(var(--sab) + 40px);width:min(80vw,320px);transform:translateX(-50%);opacity:0;animation:spFade .4s .3s ease forwards}
+.sp-bar{height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.sp-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#6d45d6,#b093ff);transition:width .35s var(--ease)}
+.sp-row{display:flex;justify-content:space-between;margin-top:10px;font:400 11px/1 var(--fb);letter-spacing:.04em;color:rgba(243,239,234,.5)}
+.sp-row #splash-pct{color:#f3efea;font:700 11px/1 var(--fm)}
+@keyframes spHead{from{opacity:0;transform:translateX(-50%) scale(1.05)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes spEye{from{opacity:0}to{opacity:1}}
+@keyframes spPulse{0%,100%{opacity:1}50%{opacity:.72}}
+@keyframes spSmoke{0%{opacity:0;transform:translate3d(-6vw,0,0)}35%{opacity:1}100%{opacity:0;transform:translate3d(14vw,-5dvh,0)}}
+@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes spFade{to{opacity:1}}
+@media (max-height:600px){#splash .sp-dragon{max-height:48dvh}#splash .sp-core{top:50dvh}.sp-logo{width:64px;height:64px}.sp-logo img{width:48px;height:48px}}
+[data-motion="reduced"] #splash *{animation-duration:.001s!important;animation-delay:0s!important}
+@media (prefers-reduced-motion:reduce){[data-motion="auto"] #splash *{animation-duration:.001s!important;animation-delay:0s!important}}
+.lite .sp-smoke{display:none}

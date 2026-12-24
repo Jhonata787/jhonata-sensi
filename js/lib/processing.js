@@ -71,6 +71,8 @@
         var li = h('li', { class: 'pcx' }, h('span', { class: 'pcx-l' }, SHORT[f.k] || f.l), v);
         chips[f.k] = { li: li, v: v }; chipList.appendChild(li);
       });
+      var stepEls = steps.map(function (st) { return h('li', { class: 'pst' }, h('i'), h('span', null, st.phrase)); });
+      var stepList = h('ol', { class: 'proc-steps', 'aria-label': 'Etapas do cálculo' }, stepEls);
       var skip = h('button', { type: 'button', class: 'proc-skip' }, 'Mostrar resultado', J.icon('chevron', 's'));
       var root = h('div', { class: 'proc', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'proc-t' },
         h('h2', { class: 'sr', id: 'proc-t' }, 'Calculando a sensibilidade para Free Fire'),
@@ -83,7 +85,7 @@
           h('div', { class: 'proc-kick' }, 'Aparelho'),
           h('h3', { class: 'proc-dev' }, o.deviceName || 'Aparelho'),
           o.modeLabel ? h('p', { class: 'proc-mode' }, o.modeLabel) : null,
-          phrase, detail, barBox, chipList));
+          phrase, detail, barBox, stepList, chipList));
       document.body.appendChild(root);
 
       return new Promise(function (resolve) {
@@ -91,6 +93,7 @@
 
         function after(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
         function say(text) { J.empty(phrase); phrase.appendChild(h('span', { class: 'ph' }, text)); }
+        function stepMark(cur) { stepEls.forEach(function (li, i) { li.classList.toggle('done', i < cur); li.classList.toggle('cur', i === cur); }); }
         function note(text) { detail.textContent = text || ''; }
 
         /* a porcentagem só sobe até o que já foi calculado */
@@ -139,7 +142,7 @@
         function finish() {
           if (finished) return; finished = true;
           setProgress(total, 0);
-          say('Sensibilidade pronta'); note('Free Fire · escala 0–200');
+          say('Sensibilidade gerada'); note('Free Fire · escala 0–200'); stepMark(steps.length);
           root.classList.add('done');
           if (!reduced) burst(burstHost);
           J.vibe(18);
@@ -163,7 +166,7 @@
           if (finished || done) return;
           if (idx >= steps.length) { finish(); return; }
           var st = steps[idx];
-          say(st.phrase);
+          say(st.phrase); stepMark(idx);
           if (st.id !== 'final') chipState(st.fields, 'work');
           after(function () {
             var t0 = performance.now(), text;

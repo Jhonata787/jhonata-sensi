@@ -4,7 +4,7 @@
   var J = window.JS;
   var splash = document.getElementById('splash'), bar = document.getElementById('splash-bar'),
     msg = document.getElementById('splash-msg'), pct = document.getElementById('splash-pct');
-  var t0 = Date.now(), reduced = J.reducedMotion(), MIN = reduced ? 450 : 1900, fxStop = false;
+  var t0 = Date.now(), reduced = J.reducedMotion(), MIN = reduced ? 350 : 1150, fxStop = false;
 
   function prog(p, m) {
     if (bar) bar.style.width = p + '%';
@@ -15,7 +15,7 @@
 
   function particles() {
     var c = document.getElementById('splash-fx');
-    if (!c || !c.getContext || reduced) return;
+    return;
     var ctx = c.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), W = c.clientWidth, H = c.clientHeight, ps = [], i;
     c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (i = 0; i < 36; i++) ps.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + 0.4, v: Math.random() * 0.35 + 0.12, a: Math.random() * 0.5 + 0.15, red: Math.random() < 0.55 });
@@ -45,8 +45,8 @@
       ['Lendo suas configurações', function () { J.settings.apply(); }],
       ['Conferindo seus dados salvos', function () { if (J.migrate9) J.migrate9(); }],
       ['Preparando a base de aparelhos', function () { J.engine.buildDb(); }],
-      ['Carregando fontes', function () { return withTimeout(document.fonts && document.fonts.ready, 1500); }],
-      ['Ativando o modo offline', function () { return withTimeout(J.sw.register(), 2600); }]
+      ['Carregando fontes', function () { return withTimeout(document.fonts && document.fonts.ready, 500); }],
+      ['Ativando o modo offline', function () { J.sw.register(); return null; }]
     ];
     var chain = Promise.resolve();
     steps.forEach(function (s, i) {
@@ -62,7 +62,7 @@
       return new Promise(function (r) { setTimeout(r, wait); });
     }).then(function () {
       prog(100, 'Pronto');
-      setTimeout(hideSplash, reduced ? 0 : 260);
+      setTimeout(hideSplash, reduced ? 0 : 120);
       J.bus.emit('ready');
     }).catch(function (e) {
       console.error(e);
