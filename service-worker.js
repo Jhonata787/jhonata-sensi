@@ -2,7 +2,7 @@
    A lista de arquivos e a versão do cache são geradas por tools/atualizar-cache.py */
 
 // <ATUALIZAR-CACHE:INICIO> (gerado por tools/atualizar-cache.py - nao edite a mao)
-const VERSAO = 'va22a872463';
+const VERSAO = 'v53652d4aca';
 const ARQUIVOS = [
   './',
   './css/app.min.css',
