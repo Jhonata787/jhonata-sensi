@@ -4,7 +4,7 @@
   var J = window.JS;
   var splash = document.getElementById('splash'), bar = document.getElementById('splash-bar'),
     msg = document.getElementById('splash-msg'), pct = document.getElementById('splash-pct');
-  var t0 = Date.now(), reduced = J.reducedMotion(), MIN = reduced ? 350 : 1150, fxStop = false;
+  var t0 = Date.now(), reduced = J.reducedMotion(), MIN = reduced ? 300 : 700, fxStop = false;
 
   function prog(p, m) {
     if (bar) bar.style.width = p + '%';

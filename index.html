@@ -17,55 +17,14 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/bigshoulders-bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/instrumentsans-regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/pages.css">
-<link rel="stylesheet" href="css/menu.css">
-<link rel="stylesheet" href="css/sensi.css">
-<link rel="stylesheet" href="css/hud.css">
-<link rel="stylesheet" href="css/regedit.css">
-<link rel="stylesheet" href="css/mega.css">
-<link rel="stylesheet" href="css/v9.css">
-<link rel="stylesheet" href="css/ios.css">
-<link rel="stylesheet" href="css/splash.css">
-<link rel="stylesheet" href="css/gen.css">
+<link rel="stylesheet" href="css/app.min.css">
 </head>
 <body data-route="">
 
 <!-- ABERTURA -->
 <div id="splash" class="splash" role="status" aria-label="Carregando o Jhônata Sensi">
   <div class="sp-smoke" aria-hidden="true"><i></i><i></i><i></i></div>
-  <svg class="sp-dragon" viewBox="0 0 400 440" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="dg-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1428"/><stop offset=".55" stop-color="#0d0a14"/><stop offset="1" stop-color="#050408"/></linearGradient>
-      <linearGradient id="dg-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b093ff" stop-opacity=".85"/><stop offset=".6" stop-color="#6d45d6" stop-opacity=".35"/><stop offset="1" stop-color="#b3202a" stop-opacity=".5"/></linearGradient>
-      <linearGradient id="dg-horn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1a1424"/><stop offset=".7" stop-color="#2a2038"/><stop offset="1" stop-color="#8a2a35"/></linearGradient>
-      <radialGradient id="dg-eye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e9ddff"/><stop offset=".35" stop-color="#9a6bff"/><stop offset="1" stop-color="#4a1fa8" stop-opacity="0"/></radialGradient>
-      <radialGradient id="dg-glow" cx=".5" cy=".38" r=".5"><stop offset="0" stop-color="#7b4de0" stop-opacity=".30"/><stop offset="1" stop-color="#7b4de0" stop-opacity="0"/></radialGradient>
-      <linearGradient id="dg-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff"/><stop offset=".95" stop-color="#000"/></linearGradient>
-      <mask id="dg-m"><rect width="400" height="440" fill="url(#dg-fade)"/></mask>
-      <pattern id="dg-sc" width="14" height="12" patternUnits="userSpaceOnUse"><path d="M0 12Q7 2 14 12" fill="none" stroke="#b093ff" stroke-opacity=".13" stroke-width=".8"/><path d="M-7 6Q0 -4 7 6M7 6Q14 -4 21 6" fill="none" stroke="#b093ff" stroke-opacity=".09" stroke-width=".8"/></pattern>
-      <g id="dg-half">
-        <path d="M200 346C236 330 262 296 268 262L276 214 308 208 288 180 318 168 282 150 300 132 262 124C246 104 222 92 200 92Z" fill="url(#dg-body)"/>
-        <path d="M200 346C236 330 262 296 268 262L276 214 308 208 288 180 318 168 282 150 300 132 262 124C246 104 222 92 200 92Z" fill="url(#dg-sc)"/>
-        <path d="M236 112C262 84 292 52 338 18 318 62 304 92 276 128Z" fill="url(#dg-horn)"/>
-        <path d="M270 134C300 120 326 114 356 114 334 136 312 148 288 154Z" fill="url(#dg-horn)"/>
-        <path d="M200 96 214 126 200 138ZM200 140 210 164 200 176Z" fill="#241a34"/>
-        <path d="M200 196C222 198 236 214 236 244 236 268 222 284 200 288Z" fill="#120d1b"/>
-        <path d="M200 196C222 198 236 214 236 244 236 268 222 284 200 288Z" fill="url(#dg-sc)"/>
-        <ellipse cx="221" cy="259" rx="5" ry="8" transform="rotate(-12 221 259)" fill="#030204"/>
-        <path d="M214 142Q246 122 284 134" fill="none" stroke="#2c2140" stroke-width="5" stroke-linecap="round"/>
-        <path d="M200 92C222 92 246 104 262 124L300 132 282 150 318 168 288 180 308 208 276 214 268 262C262 296 236 330 200 346" fill="none" stroke="url(#dg-rim)" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M236 112C262 84 292 52 338 18" fill="none" stroke="url(#dg-rim)" stroke-width="1.4"/>
-        <path d="M200 304C232 300 256 286 268 262" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="2"/>
-        <g class="sp-eye"><ellipse cx="254" cy="156" rx="34" ry="20" fill="url(#dg-eye)" opacity=".55"/><path d="M224 156Q250 140 282 146 266 172 230 168Z" fill="#a47cff"/><path d="M224 156Q250 142 282 146 262 156 230 160Z" fill="#efe6ff" opacity=".7"/><ellipse cx="256" cy="156" rx="2.6" ry="10" fill="#0a0612"/></g>
-      </g>
-    </defs>
-    <rect width="400" height="440" fill="url(#dg-glow)"/>
-    <g mask="url(#dg-m)" class="sp-head">
-      <path d="M40 440C70 350 140 330 200 348 260 330 330 350 360 440Z" fill="#07050b"/>
-      <use href="#dg-half"/><use href="#dg-half" transform="translate(400 0) scale(-1 1)"/>
-    </g>
-  </svg>
+  <div class="sp-art" aria-hidden="true"></div>
   <div class="sp-core">
     <div class="sp-logo"><img src="images/logo.png" alt="" width="84" height="84"></div>
     <h1 class="sp-name"><span class="a">JHÔNATA</span><span class="b">SENSI</span></h1>
@@ -177,49 +136,6 @@
   </defs>
 </svg>
 
-<script src="js/core.js" defer></script>
-<script src="js/data/devices-1.js" defer></script>
-<script src="js/data/devices-2.js" defer></script>
-<script src="js/data/devices-3.js" defer></script>
-<script src="js/data/profiles.js" defer></script>
-<script src="js/data/regedit.js" defer></script>
-<script src="js/data/v2.js" defer></script>
-<script src="js/data/v9.js" defer></script>
-<script src="js/lib/qr.js" defer></script>
-<script src="js/lib/engine.js" defer></script>
-<script src="js/lib/engine-v2.js" defer></script>
-<script src="js/lib/engine-v9.js" defer></script>
-<script src="js/lib/detect.js" defer></script>
-<script src="js/lib/regedit-engine.js" defer></script>
-<script src="js/lib/processing.js" defer></script>
-<script src="js/ui/common.js" defer></script>
-<script src="js/ui/device-picker.js" defer></script>
-<script src="js/ui/charts.js" defer></script>
-<script src="js/ui/util9.js" defer></script>
-<script src="js/access/validity.js" defer></script>
-<script src="js/access/messages.js" defer></script>
-<script src="js/access/state.js" defer></script>
-<script src="js/access/client.js" defer></script>
-<script src="js/access/profile.js" defer></script>
-<script src="js/access/guard.js" defer></script>
-<script src="js/tools/menu.js" defer></script>
-<script src="js/tools/sensi.js" defer></script>
-<script src="js/tools/mega.js" defer></script>
-<script src="js/tools/hud.js" defer></script>
-<script src="js/tools/regedit.js" defer></script>
-<script src="js/tools/brevent.js" defer></script>
-<script src="js/tools/liso.js" defer></script>
-<script src="js/tools/fullred.js" defer></script>
-<script src="js/tools/optimize.js" defer></script>
-<script src="js/tools/saved.js" defer></script>
-<script src="js/tools/settings.js" defer></script>
-<script src="js/tools/v9-sens.js" defer></script>
-<script src="js/tools/v9-lab.js" defer></script>
-<script src="js/tools/v9-hud.js" defer></script>
-<script src="js/tools/v9-opt.js" defer></script>
-<script src="js/tools/access-ui.js" defer></script>
-<script src="js/tools/v9-acct.js" defer></script>
-<script src="js/tools/v9-home.js" defer></script>
-<script src="js/script.js" defer></script>
+<script src="js/app.min.js" defer></script>
 </body>
 </html>

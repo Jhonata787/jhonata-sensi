@@ -23,6 +23,11 @@ IGNORAR_ARQUIVOS = {"service-worker.js", "ping.txt"}
 
 def listar():
     achados = []
+    fontes = set()
+    try:
+        fontes = set(open(os.path.join(RAIZ, '.fontes')).read().split())
+    except OSError:
+        pass
     for pasta, subs, arquivos in os.walk(RAIZ):
         # 'tools' so e ignorada na raiz (scripts de manutencao); js/tools/ faz parte do app e precisa ir para o cache
         rel_pasta = os.path.relpath(pasta, RAIZ).replace(os.sep, "/")
@@ -34,6 +39,8 @@ def listar():
             if os.path.splitext(nome)[1].lower() not in EXTENSOES:
                 continue
             rel = os.path.relpath(os.path.join(pasta, nome), RAIZ).replace(os.sep, "/")
+            if rel in fontes:
+                continue
             achados.append(rel)
     achados.sort()
     return achados

@@ -30,3 +30,8 @@
 [data-motion="reduced"] #splash *{animation-duration:.001s!important;animation-delay:0s!important}
 @media (prefers-reduced-motion:reduce){[data-motion="auto"] #splash *{animation-duration:.001s!important;animation-delay:0s!important}}
 .lite .sp-smoke{display:none}
+
+/* sem ilustração: halo roxo; a arte do dragão entra em .sp-art quando houver imagem */
+.sp-art{position:absolute;left:0;right:0;top:0;height:60dvh;background:radial-gradient(60% 55% at 50% 45%,rgba(139,92,246,.28),transparent 70%);opacity:0;animation:spFade .5s .05s ease forwards}
+#splash .sp-core{top:38dvh}
+.sp-logo{width:96px;height:96px}.sp-logo img{width:72px;height:72px}
