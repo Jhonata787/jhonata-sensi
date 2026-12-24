@@ -442,4 +442,5 @@
     else pill.style.transform = 'translateX(' + x + 'px)';
   };
   window.addEventListener('resize', function () { JS.tabPill(); });
+  try { var n = navigator; if ((n.hardwareConcurrency && n.hardwareConcurrency <= 6) || (n.deviceMemory && n.deviceMemory <= 4)) document.documentElement.classList.add('lite'); } catch (e) {}
 })();
