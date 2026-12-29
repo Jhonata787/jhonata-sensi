@@ -245,6 +245,12 @@
 
   /* ---------------------------------------------------------- novidades */
   D.CHANGELOG = [
+    { v: '11.0', date: '29/12/2026', title: 'Nova fase', items: [
+      ['Novo', 'Identidade visual, ícone, abertura e tela inicial novos.'],
+      ['Novo', 'JHÔNATA AI: conversa com histórico, análise de print e chamada de voz.'],
+      ['Novo', 'Biblioteca, Meus aparelhos, Estatísticas, Conquistas e exportação em PDF.'],
+      ['Melhoria', 'Atalhos personalizáveis e geração mais rápida.']
+    ] },
     { v: '10.3.0', date: '2026-12-24', title: 'Visual em vidro', items: [
       ['Novo', 'Barra inferior flutuante em vidro, com cinco ícones redesenhados e um indicador que desliza suavemente até a aba escolhida.'],
       ['Novo', 'Cor roxa como identidade padrão (quem já escolheu outra cor mantém a sua em Configurações).'],
@@ -297,6 +303,7 @@
     blue: { l: 'Azul', c: '#2f7bf5', c2: '#6aa7ff', d: '#14315f', g: 'rgba(47,123,245,.18)' },
     green: { l: 'Verde', c: '#1fae6e', c2: '#3ecf8e', d: '#0e4a31', g: 'rgba(31,174,110,.18)' },
     orange: { l: 'Laranja', c: '#f08a1c', c2: '#ffab4a', d: '#5d3407', g: 'rgba(240,138,28,.18)' },
+    neon: { l: 'Neon 11', c: '#3b82f6', c2: '#22d3ee', d: '#10275c', g: 'rgba(34,211,238,.18)' },
     violet: { l: 'Violeta', c: '#8b5cf6', c2: '#b093ff', d: '#35206b', g: 'rgba(139,92,246,.18)' }
   };
 })();

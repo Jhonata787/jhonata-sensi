@@ -134,3 +134,12 @@ A tela de processamento mostra as 9 etapas reais do cálculo. A conta em si term
 ## 7. Licenças
 
 Fontes embutidas: Big Shoulders, Instrument Sans e JetBrains Mono, todas sob SIL Open Font License (textos em `fonts/licencas/`).
+
+## 11.0: JHÔNATA AI e APK
+
+- Assistente (chat e chamada de voz): `js/ia/`. Base de conhecimento: `backend/conhecimento.js`. Publicação: `backend/README.md`.
+- Novidades: editar `novidades.json`.
+- APK: o GitHub Actions (`.github/workflows/apk.yml`) compila `android/` a cada envio e publica em **Releases**.
+- Atualizar o APK por cima exige assinatura fixa. Criar uma vez e guardar em Settings > Secrets > Actions:
+  `keytool -genkeypair -keystore fixa.keystore -alias jhonata -keyalg RSA -keysize 2048 -validity 10000`
+  depois criar os secrets `KEYSTORE_B64` (`base64 -w0 fixa.keystore`), `KEYSTORE_PASSWORD` e `KEY_ALIAS`. Nunca envie o arquivo `.keystore` para o repositório.

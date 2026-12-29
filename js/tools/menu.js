@@ -112,6 +112,7 @@
         h('li', null, 'Favoritos, histórico, aparelho escolhido, configurações e layouts de botão de tiro ficam no ', h('b', null, 'armazenamento local do navegador'), ', neste aparelho.'),
         h('li', null, 'Sem servidor de KEYs configurado, nada é enviado: não há anúncios nem estatísticas de uso.'),
         h('li', null, 'Com o servidor de KEYs configurado (tela Minha KEY), o app envia a ele: o ID da conta, a KEY que você digita, o nome do aparelho e a versão do app. Se você usar "Salvar progresso", também envia uma cópia dos seus dados (sensibilidades, perfis, HUD, Sensi Lab, preferências) para a sua conta no servidor.'),
+        h('li', null, 'No JHÔNATA AI, sua mensagem, a imagem anexada e um resumo do aparelho e da sensibilidade vão para o servidor do app, que usa a IA da Cloudflare. Na chamada de voz, o reconhecimento de fala é o do Android ou do Chrome, que pode usar a internet.'),
         h('li', null, 'Fora isso, o app só faz requisições para baixar os próprios arquivos (e atualizá-los).')));
       page.appendChild(U.sec('02', 'O que o app lê do aparelho'));
       page.appendChild(h('ul', { class: 'bul' },

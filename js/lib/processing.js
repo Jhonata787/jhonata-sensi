@@ -2,7 +2,7 @@
  * Cada frase aparece quando a etapa começa; o cálculo da etapa roda de verdade (job.steps[i].run());
  * a barra e a porcentagem só avançam depois que a etapa terminou, e o texto pequeno abaixo da frase
  * mostra o que a etapa calculou. A conta em si leva milissegundos; a tela segura cada etapa por um
- * tempo curto só para dar para ler (≈ 3,5 s no total). "Pular" termina na hora, com o mesmo resultado.
+ * tempo curto só para dar para ler (≈ 1 s no total). "Pular" termina na hora, com o mesmo resultado.
  */
 (function () {
   'use strict';
@@ -54,7 +54,7 @@
     /* job = E.start(...) · o = { quick, deviceName } · devolve Promise<{ skipped, cancelled }> */
     play: function (job, o) {
       o = o || {};
-      var reduced = J.reducedMotion(), per = reduced ? 80 : o.quick ? 150 : 300, steps = job.steps;
+      var reduced = J.reducedMotion(), per = reduced ? 40 : o.quick ? 50 : 90, steps = job.steps;
       var total = steps.reduce(function (a, s) { return a + s.w; }, 0);
       var prevFocus = document.activeElement;
 
@@ -149,7 +149,7 @@
           after(function () {
             root.classList.add('out');
             after(function () { cleanup(); resolve({ skipped: skipped }); }, reduced ? 20 : 420);
-          }, reduced ? 120 : skipped ? 380 : 650);
+          }, reduced ? 80 : 250);
         }
 
         function doSkip() {

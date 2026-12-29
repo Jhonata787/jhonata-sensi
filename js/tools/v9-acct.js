@@ -22,6 +22,8 @@
         J.store.set('app.first', ts.length ? Math.min.apply(null, ts) : Date.now());
       }
       if (J.stats.all().gen == null) J.stats.set('gen', J.history.all().filter(function (r) { return r.type === 'sensi'; }).length);
+      var cfg = J.store.get('settings', null);
+      if (cfg && cfg.accent === 'violet') J.settings.set({ accent: 'neon' });
       J.store.set('app.ver', J.VERSION);
     } catch (e) { console.warn('migrate9', e); }
   };
@@ -71,11 +73,11 @@
   /* =========================================================== LANÇAMENTO */
   J.release = {
     show: function () {
-      J.store.set('release10.seen', true);
+      J.store.set('release11.seen', true);
       var cur = D.CHANGELOG[0], body = h('div', { class: 'stack' },
-        h('p', { class: 'note' }, 'Novo visual, gerador em etapas e Central de desempenho. Sensibilidade só para Free Fire (0 a 200). Seus dados salvos foram mantidos.'),
+        h('p', { class: 'note' }, 'Visual novo, JHÔNATA AI com chat e chamada de voz, Biblioteca, Estatísticas e PDF. Seus dados salvos foram mantidos.'),
         h('ul', { class: 'bul' }, cur.items.filter(function (i) { return i[0] === 'Novo'; }).slice(0, 4).map(function (i) { return h('li', null, i[1]); })));
-      J.sheet({ title: 'Jhônata Sensi 10.0', body: body, actions: [{ label: 'Fechar' }, { label: 'Ver novidades', kind: 'primary', onClick: function () { J.router.go('novidades'); } }] });
+      J.sheet({ title: 'Jhônata Sensi 11.0', body: body, actions: [{ label: 'Fechar' }, { label: 'Ver novidades', kind: 'primary', onClick: function () { J.router.go('novidades'); } }] });
     }
   };
 
@@ -84,6 +86,8 @@
     title: 'Novidades', parent: 'c-suporte', tab: 'mais',
     render: function (page) {
       J.append(page, U.head('Versão ' + J.VERSION, ['O que ', h('em', null, 'mudou')], 'Só entram aqui recursos que já funcionam no app.'));
+      var com = h('div', { class: 'stack tight mt2' }); page.appendChild(com);
+      J.news.buscar().then(function (a) { J.empty(com); a.forEach(function (x) { com.appendChild(J.news.cartao(x)); }); });
       var tone = { Novo: 'red', Melhoria: 'ok', 'Correção': 'warn', Mantido: 'lim' };
       D.CHANGELOG.forEach(function (c, i) {
         var box = h('section', { class: 'panel stack mt2' + (i === 0 ? ' brk' : '') },

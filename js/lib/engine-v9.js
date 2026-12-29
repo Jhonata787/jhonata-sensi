@@ -270,14 +270,17 @@
 
   /* ------------------------------------------------------------ assistente (regras locais, funciona offline) */
   var INTENT = [
-    { k: 'cabeca', rx: /passa(ndo)?\s+(d[ao]\s+)?cabeca|passa\s+direto|sobe\s+demais|voa\s+(pra|para)\s+cima|ultrapassa/, ans: { passando: 2 } },
-    { k: 'peito', rx: /no\s+peito|fica\s+baixa|mira\s+baixa|nao\s+sobe|desce\s+demais|fica\s+embaixo/, ans: { baixa: 2 } },
+    { k: 'cabeca', rx: /passa(ndo)?\s+(d[ao]\s+)?cabeca|passa\s+direto|sobe\s+demais|voa\s+(pra|para)\s+cima|ultrapassa|por\s+cima|exagerad|alta\s+demais/, ans: { passando: 2 } },
+    { k: 'peito', rx: /no\s+peito|fica\s+baixa|mira\s+baixa|nao\s+sobe|desce\s+demais|fica\s+embaixo|pux(a|ando)\s+(pra|para)\s+baixo|insuficiente|baixa\s+demais/, ans: { baixa: 2 } },
     { k: 'capa', rx: /puxar\s+capa|dificil.*capa|capa.*dificil|nao\s+consigo.*capa|capa\s+nao/, ans: { capa: 2 } },
-    { k: 'rapida', rx: /\brapid[ao]\b|rapida\s+demais|solta\s+demais|escapa|muito\s+solta/, ans: { rapida: 2 } },
-    { k: 'lenta', rx: /\blent[ao]\b|lenta\s+demais|devagar|pesada|travada/, ans: { lenta: 2 } },
+    { k: 'rapida', rx: /\brapid[ao]\b|rapida\s+demais|solta\s+demais|escapa|muito\s+solta|muito\s+leve|leve\s+demais/, ans: { rapida: 2 } },
+    { k: 'lenta', rx: /\blent[ao]\b|lenta\s+demais|devagar|pesad[ao]|travada|dura\b/, ans: { lenta: 2 } },
     { k: 'pv', rx: /ponto\s+vermelho|\bpv\b|red\s*dot/, ans: { pv: 2 }, need: /control|dificil|ruim|estranh|tremend|treme/ },
     { k: 'movel', rx: /alvo.*(movimento|se\s+mexe|correndo)|acompanhar|rastrear|inimigo.*correndo/, ans: { movel: 2 } },
     { k: 'distancia', rx: /\blonge\b|distancia\s+maior|\b4x\b|\bawm\b|sniper|luneta/, ans: { distancia: 2 } },
+    { k: 'curta', rx: /curta\s+distancia|de\s+perto|\bx1\b.*(dificil|ruim|erro)/, ans: { pv: 2 } },
+    { k: 'media', rx: /media\s+distancia|\b2x\b/, ans: { distancia: 1 } },
+    { k: 'precisao', rx: /precisao|impreci|erro\s+muito|nao\s+acerto/, ans: { rapida: 1 } },
     { k: 'treme', rx: /tremend|\btreme\b|tremor|\btremida/, ans: { distancia: 1 } }
   ];
   E.assist = function (text, ctx) {
@@ -317,6 +320,9 @@
       pv: 'Vamos mexer só no Ponto Vermelho primeiro, para você sentir o efeito.',
       movel: 'Acompanhar alvo em movimento depende de a mira estar nem lenta nem rápida demais. Vamos testar um ajuste pequeno.',
       distancia: 'Em distância maior, o zoom mais contido costuma dar mais controle. Vamos mexer no 4x e na AWM.',
+      curta: 'De perto quem manda é o Ponto Vermelho, então começo por ele.',
+      media: 'Em média distância a Mira 2x é a primeira a revisar.',
+      precisao: 'Falta de precisão costuma melhorar com a mira um pouco menos solta.',
       treme: 'Tremor muitas vezes vem do toque e da pegada, não só da sensibilidade. Vamos baixar um pouco o 4x e a AWM e você testa apoiando melhor o dedo.'
     };
     res.text = openers[hit[0]];
@@ -398,13 +404,14 @@
     hud: { l: 'Layouts de HUD', keys: ['hud.cfg', 'hud.custom', 'hud.demo', 'hud9'] },
     calib: { l: 'Histórico de calibração', keys: ['calib.bias', 'calib.log'] },
     lab: { l: 'Sensi LAB e treinamento', keys: ['lab', 'train9', 'assist9'] },
+    ia: { l: 'JHÔNATA AI, aparelhos e atalhos', keys: ['ia.conversas', 'ia.mem', 'meus.disp', 'atalhos'] },
     app: { l: 'Aparência e avisos', keys: ['settings', 'notices9', 'perf9', 'health9', 'brev9', 'optimize.checks'] }
   };
   E.BACKUP_GROUPS = GROUPS;
   var ALLOWED = {}; Object.keys(GROUPS).forEach(function (g) { GROUPS[g].keys.forEach(function (k) { ALLOWED[k] = g; }); });
   var TYPE = { saved: 'array', history: 'array', evo: 'object', 'sensi.last': 'object', weapon9: 'object', 'learn.log': 'array', profile9: 'object', 'player.cfg': 'object', 'device.last': 'object', 'device.manual': 'object',
     'devices.custom': 'array', stats: 'object', 'dpi.cfg': 'object', 'dpi.hist': 'array', 'hud.cfg': 'object', 'hud.custom': 'object', 'hud.demo': 'object', hud9: 'object', 'calib.bias': 'object', 'calib.log': 'array',
-    lab: 'object', train9: 'object', assist9: 'array', settings: 'object', notices9: 'object', perf9: 'object', health9: 'object', brev9: 'object', 'optimize.checks': 'object' };
+    lab: 'object', 'ia.conversas': 'array', 'ia.mem': 'array', 'meus.disp': 'array', atalhos: 'array', train9: 'object', assist9: 'array', settings: 'object', notices9: 'object', perf9: 'object', health9: 'object', brev9: 'object', 'optimize.checks': 'object' };
   var SAVED_TYPES = ['sensi', 'hud', 'brevent', 'fullred', 'optimize', 'liso'];
   E.BACKUP_MAX = 3 * 1024 * 1024;
 
@@ -491,6 +498,10 @@
         var tss = {}; cur.forEach(function (x) { tss[x.ts] = 1; });
         var ad = inc.filter(function (x) { return !tss[x.ts]; });
         if (ad.length) { next = cur.concat(ad).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 60); did = true; }
+      } else if (k === 'ia.conversas' || k === 'ia.mem' || k === 'meus.disp') {
+        var tem = {}; cur.forEach(function (x) { tem[x.id || x.ts] = 1; });
+        var novos = inc.filter(function (x) { return !tem[x.id || x.ts]; });
+        if (novos.length) { next = cur.concat(novos).slice(0, 60); did = true; }
       } else if (k === 'weapon9' || k === 'train9' || k === 'notices9') {
         next = clone(cur); Object.keys(inc).forEach(function (key) { if (next[key] === undefined) { next[key] = inc[key]; did = true; } });
       }

@@ -99,48 +99,4 @@
     }
   });
 
-  /* =========================================================== ASSISTENTE JHÔNATA */
-  var QUICK = ['Minha mira está passando da cabeça', 'Está difícil puxar capa', 'A mira está muito lenta', 'Difícil controlar o Ponto Vermelho', 'Não acerto alvo em movimento', 'Perco o controle de longe'];
-  J.router.add('assistente', {
-    title: 'Assistente', parent: 'c-sensi', tab: 'c-sensi',
-    render: function (page) {
-      J.append(page, U.head('Ajuda local', ['Assistente ', h('em', null, 'Jhônata')], 'Conte o que sente na mira. O assistente roda no seu aparelho, por regras do app, e funciona offline.'));
-      page.appendChild(U.callout('', 'info', 'Não é uma IA online e não garante acerto. Ele traduz o que você sente em ajustes pequenos (no máximo 3 por vez) para testar no treino.'));
-      var list = X.recs(), S = { rec: list[0] || null }, log = J.store.get('assist9', []);
-      if (list.length) { page.appendChild(U.sec('01', 'Sensibilidade que você usa')); page.appendChild(X.recSelect(list, S.rec.key, function (r) { S.rec = r; }, 'Sensibilidade base')); }
-      else page.appendChild(h('p', { class: 'note mt2' }, 'Sem uma sensibilidade gerada, eu explico o que fazer mas não proponho números. ', U.link('#/sensi', 'Gerar agora')));
-      page.appendChild(U.sec(list.length ? '02' : '01', 'Conversa'));
-      var chat = h('div', { class: 'chat', 'aria-live': 'polite' }), chips = h('div', { class: 'chips mt1' }), form = h('form', { class: 'chatf', onSubmit: function (e) { e.preventDefault(); send(inp.value); } });
-      var inp = h('input', { class: 'in', type: 'text', maxlength: 200, placeholder: 'Ex.: a mira está passando da cabeça', 'aria-label': 'Mensagem para o assistente' });
-      form.appendChild(inp); form.appendChild(h('button', { type: 'submit', class: 'btn sm' }, h('span', { class: 't' }, 'Enviar')));
-      page.appendChild(chat); page.appendChild(chips); page.appendChild(form);
-      QUICK.forEach(function (q) { chips.appendChild(h('button', { type: 'button', class: 'chip', onClick: function () { send(q); } }, q)); });
-      function bubble(who, node) { var b = h('div', { class: 'bub ' + who }, node); chat.appendChild(b); return b; }
-      function reply(q) {
-        var r = E.assist(q, { values: S.rec ? X.vals(S.rec.data.values) : null }), box = h('div', { class: 'stack tight' }, h('p', null, r.text));
-        if (r.changes && r.changes.length) {
-          r.changes.forEach(function (c) { box.appendChild(h('div', { class: 'adj' }, h('div', { class: 'grow' }, h('b', null, c.l), h('small', null, c.why)), h('span', { class: 'mono dim' }, String(c.from)), J.icon('right', 's'), h('b', { class: 'adj-n' }, String(c.to)))); });
-          box.appendChild(h('div', { class: 'row wrap' }, U.copyBtn('Copiar', function () { return ['JHÔNATA SENSI · ajuste do assistente', ''].concat(E.sensiLines(r.values)).join('\n'); }, { kind: 'ghost', sm: true, msg: 'Sensibilidade copiada' }),
-            U.btn('Salvar como nova', { sm: true, icon: 'star', onClick: function () { X.saveSensi(r.values, X.nameOf(S.rec) + ' · Assistente', 'Ajuste proposto', S.rec); J.toast('Salva em Minhas sensibilidades', 'ok'); } })));
-        }
-        if (r.links && r.links.length) box.appendChild(h('div', { class: 'row wrap' }, r.links.map(function (l) { return U.link('#/' + l[0], l[1]); })));
-        return { node: box, text: r.text };
-      }
-      function send(text) {
-        text = String(text || '').trim().slice(0, 200); if (!text) return;
-        inp.value = ''; bubble('me', h('p', null, text));
-        var a = reply(text); bubble('bot', a.node);
-        log.unshift({ ts: Date.now(), q: text, a: a.text.slice(0, 160) }); log = log.slice(0, 30); J.store.set('assist9', log);
-        if (chat.lastChild && chat.lastChild.scrollIntoView) chat.lastChild.scrollIntoView({ block: 'nearest', behavior: J.reducedMotion() ? 'auto' : 'smooth' });
-      }
-      bubble('bot', h('p', null, 'Oi. O que você está sentindo na mira? Toque em uma sugestão abaixo ou escreva do seu jeito.'));
-      if (log.length) {
-        page.appendChild(U.sec('', 'Perguntas recentes'));
-        var rec = h('div', { class: 'stack tight' });
-        log.slice(0, 5).forEach(function (l) { rec.appendChild(h('button', { type: 'button', class: 'item', onClick: function () { send(l.q); } }, h('span', { class: 'ii' }, J.icon('chat')), h('span', { style: { textAlign: 'left' } }, h('b', null, l.q), h('small', null, J.timeAgo(l.ts))), h('span'))); });
-        rec.appendChild(U.btn('Limpar perguntas', { kind: 'ghost', sm: true, icon: 'trash', onClick: function () { log = []; J.store.set('assist9', []); J.router.render(); } }));
-        page.appendChild(rec);
-      }
-    }
-  });
 })();

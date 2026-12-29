@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+/* Os arquivos do site entram no APK: o app abre sem depender do GitHub Pages. */
+def site = layout.buildDirectory.dir('site')
+def copiarSite = tasks.register('copiarSite', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'offline.html', 'manifest.json', 'novidades.json', 'css/**', 'js/**', 'fonts/**', 'icons/**', 'images/**'
+    }
+    into site.map { it.dir('www') }
+}
+
+def chave = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'com.jhonata.sensi'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.jhonata.sensi'
+        minSdk 24
+        targetSdk 34
+        versionCode 11000
+        versionName '11.0.0'
+    }
+    signingConfigs {
+        if (chave) {
+            fixa {
+                storeFile file(chave)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes { debug { if (chave) signingConfig signingConfigs.fixa } }
+    sourceSets { main { assets.srcDirs += site.get().asFile } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+tasks.named('preBuild') { dependsOn copiarSite }

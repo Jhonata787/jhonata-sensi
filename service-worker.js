@@ -2,9 +2,12 @@
    A lista de arquivos e a versão do cache são geradas por tools/atualizar-cache.py */
 
 // <ATUALIZAR-CACHE:INICIO> (gerado por tools/atualizar-cache.py - nao edite a mao)
-const VERSAO = 'v53652d4aca';
+const VERSAO = 'v736de895a4';
 const ARQUIVOS = [
   './',
+  './android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
+  './backend/conhecimento.js',
+  './backend/worker.js',
   './css/app.min.css',
   './fonts/bigshoulders-bold.woff',
   './fonts/instrumentsans-bold.woff',
@@ -22,6 +25,7 @@ const ARQUIVOS = [
   './index.src.html',
   './js/app.min.js',
   './manifest.json',
+  './novidades.json',
   './offline.html'
 ];
 // <ATUALIZAR-CACHE:FIM>

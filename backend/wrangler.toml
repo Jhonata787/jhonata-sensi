@@ -1,0 +1,21 @@
+name = "jhonata-sensi-ia"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[vars]
+MODELO = "@cf/google/gemma-4-26b-a4b-it"
+ORIGENS = "https://jhonata787.github.io"
+
+[[durable_objects.bindings]]
+name = "LIMITE"
+class_name = "Limite"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limite"]
+
+[observability]
+enabled = true

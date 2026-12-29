@@ -41,6 +41,15 @@ js/tools/v9-opt.js
 js/tools/access-ui.js
 js/tools/v9-acct.js
 js/tools/v9-home.js
+js/ia/config.js
+js/ia/motor.js
+js/ia/voz.js
+js/ia/tela.js
+js/ia/call.js
+js/v11/pdf.js
+js/v11/areas.js
+js/v11/home.js
+js/v11/nativo.js
 js/script.js
 css/style.css
 css/pages.css
@@ -53,3 +62,4 @@ css/v9.css
 css/ios.css
 css/splash.css
 css/gen.css
+css/v11.css

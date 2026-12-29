@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var JS = (window.JS = window.JS || {});
-  JS.VERSION = '10.3.0';
-  JS.NAME = 'JHÔNATA SENSI 9.0';
+  JS.VERSION = '11.0.0';
+  JS.NAME = 'JHÔNATA SENSI 11.0';
   JS.data = JS.data || {};
   JS.tools = {};
   JS.ui = {};
@@ -126,7 +126,7 @@
   };
 
   /* ------------------------------------------------------------ configurações */
-  var DEF = { theme: 'dark', motion: 'auto', haptics: true, accent: 'violet', intensity: 'normal', cards: 'solid', corners: 'cut' };
+  var DEF = { theme: 'dark', motion: 'auto', haptics: true, accent: 'neon', intensity: 'normal', cards: 'solid', corners: 'cut' };
   JS.settings = {
     get: function () { return Object.assign({}, DEF, JS.store.get('settings', {})); },
     set: function (patch) { var s = Object.assign(JS.settings.get(), patch); JS.store.set('settings', s); JS.settings.apply(); JS.bus.emit('settings', s); return s; },

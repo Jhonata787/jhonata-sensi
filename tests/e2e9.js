@@ -20,6 +20,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', acceptDownloads: true, serviceWorkers: 'block' });
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   const page = await ctx.newPage();
+  await page.route('**/jhonata-sensi-ia.**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ texto: 'Teste uma Geral um pouco menor.' }) }));
   let errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
@@ -318,7 +319,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   noErr('perfil sem erros');
   await go('avisos'); ok(await page.locator('.notice').count() >= 1, 'avisos internos listados'); noErr('avisos sem erros');
   await go('ajuda'); ok(await page.locator('details.fold, .tool').count() >= 5, 'ajuda: tutoriais'); noErr('ajuda sem erros');
-  await go('novidades'); const nv = await page.locator('.page').innerText(); ok(/10\.1/.test(nv) && /10\.0/.test(nv) && !/\b11\./.test(nv), 'novidades: só versões implementadas'); noErr('novidades sem erros');
+  await go('novidades'); const nv = await page.locator('.page').innerText(); ok(/11\.0/.test(nv) && /10\.1/.test(nv) && /10\.0/.test(nv), 'novidades: só versões implementadas'); noErr('novidades sem erros');
   console.log('# 10.0: central, treino por área, duplicar, acesso');
   for (const c of ['des', 'est', 'bat', 'arm', 'rec', 'jog']) { await go('central?c=' + c); await page.waitForTimeout(250); ok((await page.locator('.page').innerText()).length > 120 && !/NaN|undefined/.test(await page.locator('.page').innerText()), 'central: aba ' + c); }
   ok(await page.locator('.seg button').count() === 6, 'central: 6 categorias');

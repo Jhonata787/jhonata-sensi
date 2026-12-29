@@ -14,7 +14,7 @@
           { href: 'minhas', icon: 'star', t: 'Perfis salvos', d: 'Suas sensibilidades com nome, nota, observações e favoritas.' },
           { href: 'arma', icon: 'fire', t: 'Sensi por arma', d: 'Qual campo manda em cada arma e um perfil de preferência.' },
           { href: 'analisador', icon: 'gauge', t: 'Analisador de sensi', d: 'Equilíbrio entre as miras, em gráficos, sem julgar valor alto ou baixo.' },
-          { href: 'assistente', icon: 'chat', t: 'Assistente Jhônata', d: 'Conte o que sente na mira e receba um ajuste pequeno para testar.' }
+          { href: 'assistente', icon: 'chat', t: 'JHÔNATA AI', d: 'Chat, análise de print e chamada de voz.' }
         ] },
         { g: 'Mais ferramentas', items: [
           { href: 'comparar', icon: 'compare', t: 'Comparar sensi', d: 'Duas configurações lado a lado.' },
@@ -70,6 +70,10 @@
       title: 'Minha conta', kicker: 'Minha conta', head: ['Seus ', 'dados'], lead: 'Histórico, favoritos, backup, compartilhamento e estatísticas. Tudo fica só neste aparelho.',
       groups: [{ g: 'Conta', items: [
         { href: 'minha-key', icon: 'shield', t: 'Minha KEY', d: 'Status do acesso, validade, conta e progresso salvo no servidor.' },
+        { href: 'biblioteca', icon: 'bookmark', t: 'Biblioteca', d: 'Sensibilidades, HUDs, testes e recomendações.' },
+        { href: 'aparelhos-meus', icon: 'phone', t: 'Meus aparelhos', d: 'Cadastre seus celulares.' },
+        { href: 'painel', icon: 'gauge', t: 'Painel', d: 'Gráficos do que você registrou.' },
+        { href: 'conquistas', icon: 'flag', t: 'Conquistas', d: 'Medalhas e nível.' },
         { href: 'historico', icon: 'history', t: 'Histórico', d: 'O que você gerou e copiou recentemente.' },
         { href: 'minhas?f=fav', icon: 'star', t: 'Favoritos', d: 'As sensibilidades que você marcou como favoritas.' },
         { href: 'backup', icon: 'upload', t: 'Backup 9.0', d: 'Exportar e importar seus dados, com validação.' },
@@ -225,6 +229,6 @@
 
   /* ------------------------------------------------------------ abertura do lançamento (uma vez) */
   J.bus.on('ready', function () {
-    try { if (J.release && !J.store.get('release10.seen', false)) setTimeout(J.release.show, 500); } catch (e) { console.error(e); }
+    try { if (J.release && !J.store.get('release11.seen', false)) setTimeout(J.release.show, 500); } catch (e) { console.error(e); }
   });
 })();
