@@ -75,3 +75,13 @@ body::before{background-size:44px 44px}
 .medalha small{color:var(--ink3);font-size:12px}
 .medalha.ok{border-color:#22d3ee}.medalha.ok span{background:var(--g11);color:#fff}
 [data-motion="reduced"] .page,[data-motion="reduced"] .ai-orb i,[data-motion="reduced"] .call-av i,.lite .ai-orb i{animation:none!important}
+
+/* VIP: dourado só para o que é VIP */
+.vip-selo{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font:800 11px/1.4 inherit;letter-spacing:.12em;color:#2a1c00;background:linear-gradient(135deg,#fff0bd,#f2c867 45%,#b9862a);border:1px solid #ffe6a3;box-shadow:0 2px 14px rgba(242,200,103,.28);text-decoration:none;vertical-align:middle;flex:none}
+.vip-selo .ico{width:12px;height:12px}
+.vip-hero{padding:22px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.08);text-align:center;background:rgba(255,255,255,.03)}
+.vip-hero h2{margin:10px 0 4px}
+.vip-hero.on{border-color:rgba(242,200,103,.45);background:radial-gradient(120% 90% at 50% 0,rgba(242,200,103,.2),transparent 70%),rgba(124,77,255,.07)}
+.vip-btn{background:linear-gradient(135deg,#ffe9ad,#f2c867 50%,#c2902f)!important;color:#241800!important;border-color:#ffe6a3!important}
+.vip-ben{display:flex;gap:12px;align-items:flex-start}.vip-ben>.ico{color:#f2c867;flex:none}.vip-ben b,.vip-ben small{display:block}.vip-ben small{opacity:.7}
+.vip-card{border-color:rgba(242,200,103,.28)}

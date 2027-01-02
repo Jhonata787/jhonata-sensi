@@ -47,7 +47,7 @@
 
       page.appendChild(h('section', { class: 'h11 home-hero' },
         h('a', { class: 'h11-ava', href: '#/perfil', 'aria-label': 'Meu perfil' }, acc.avatar ? h('img', { src: acc.avatar, alt: '' }) : (nome[0] || 'J').toUpperCase()),
-        h('div', { class: 'grow' }, h('small', null, ola + (nome ? ',' : '')), h('h2', null, nome || 'Jogador')),
+        h('div', { class: 'grow' }, h('small', null, ola + (nome ? ',' : '')), h('div', { class: 'row wrap' }, h('h2', null, nome || 'Jogador'), J.vipBadge())),
         h('a', { class: 'ghost sm', href: '#/minha-key' }, J.icon('shield', 's'), 'KEY')));
 
       page.appendChild(h('section', { class: 'hm-cta' },

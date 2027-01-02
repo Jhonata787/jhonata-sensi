@@ -39,3 +39,6 @@ Autenticação do aparelho: `Authorization: Bearer <ID da conta>.<segredo>` (o s
 
 ## Limite honesto
 Um app web estático roda no aparelho do usuário: quem sabe mexer no navegador consegue alterar o código do app. O controle real está no servidor (KEY, validade, revogação, renovação). Uma função só fica 100% protegida se o conteúdo dela também for servido pelo servidor.
+
+## VIP
+`access.tier` (`normal` | `vip`) vem do servidor. O app mostra o selo e a Central VIP; `POST /vip/sensi` só responde para KEY VIP ativa (403 `not_vip`). Publique o servidor **antes** do app. Teste: `node tests/e2e-vip.js`.

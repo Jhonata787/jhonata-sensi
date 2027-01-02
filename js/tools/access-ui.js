@@ -69,7 +69,9 @@
       page.appendChild(h('div', { class: 'panel stack' }, inp, ind, btn, out));
       page.appendChild(h('div', { class: 'row gap mt2' }, U.btn('Já tenho conta · recuperar', { kind: 'ghost', sm: true, onClick: function () { recoverFlow(function () { J.router.go(A.state.effective() === 'valid' ? next : 'minha-key'); }); } }), A.state.acct() ? U.link('#/minha-key', 'Minha KEY') : null));
       page.appendChild(h('div', { class: 'mt2' }, U.fold('Servidor de KEYs', serverForm(), !A.configured())));
-      if (A.configured() && A.state.acct()) A.refresh().then(function (r) { if (r.ok && A.state.effective() === 'valid') J.router.go('minha-key', true); else if (r.code === 'account_lost') out.appendChild(msgBox('account_lost')); });
+      /* quem já tem acesso fica na tela para ativar outra KEY (renovar ou virar VIP) */
+      var tinha = A.state.effective() === 'valid';
+      if (A.configured() && A.state.acct()) A.refresh().then(function (r) { if (r.ok && !tinha && A.state.effective() === 'valid' && J.router.parse().path === 'ativar') J.router.go('minha-key', true); else if (r.code === 'account_lost') out.appendChild(msgBox('account_lost')); });
     }
   });
 
@@ -87,8 +89,8 @@
           eff === 'valid' && !s.permanent ? h('p', null, s.plan ? 'Plano: ' + s.plan + (s.plan === 1 ? ' dia' : ' dias') : '') : null,
           eff === 'valid' && !s.permanent ? h('p', { class: 'ky-left' }, left === 0 ? 'Sua KEY expira hoje.' : (left === 1 ? 'Falta 1 dia' : 'Faltam ' + left + ' dias') + ' para sua KEY expirar.') : null,
           eff === 'expired' ? h('p', null, 'Ative uma nova KEY para continuar.') : null));
-        var rows = [['Status', { valid: 'Ativa', expired: 'Expirada', revoked: 'Revogada', inactive: 'Sem KEY' }[eff]], ['Tipo de KEY', s.keyHint ? (s.permanent ? 'Permanente' : (s.plan || '?') + ' dias') : '—'], ['KEY', s.keyHint ? '••••-••••-••••-••••-' + s.keyHint : '—'], ['Ativada em', fmtD(s.activatedAt)], ['Expira em', s.permanent ? 'Nunca' : fmtD(s.expiresAt)], ['Dias restantes', s.permanent ? '—' : eff === 'valid' ? String(left) : eff === 'inactive' ? '—' : '0'], ['ID da conta', acct ? acct.id : '—']];
-        box.appendChild(h('div', { class: 'panel' }, U.kv(rows)));
+        var rows = [['Nível', eff === 'valid' ? (s.tier === 'vip' ? 'VIP' : 'Normal') : '—'], ['Status', { valid: 'Ativa', expired: 'Expirada', revoked: 'Revogada', inactive: 'Sem KEY' }[eff]], ['Tipo de KEY', s.keyHint ? (s.permanent ? 'Permanente' : (s.plan || '?') + ' dias') : '—'], ['KEY', s.keyHint ? '••••-••••-••••-••••-' + s.keyHint : '—'], ['Ativada em', fmtD(s.activatedAt)], ['Expira em', s.permanent ? 'Nunca' : fmtD(s.expiresAt)], ['Dias restantes', s.permanent ? '—' : eff === 'valid' ? String(left) : eff === 'inactive' ? '—' : '0'], ['ID da conta', acct ? acct.id : '—']];
+        box.appendChild(h('div', { class: 'panel stack tight' }, U.kv(rows), U.link('#/vip', 'Central VIP', A.state.isVip() ? 'btn sm vip-btn' : 'ghost sm')));
         var info = note || (A.configured() ? (s.checkedAt ? 'Última consulta ao servidor: ' + fmtDT(s.checkedAt) : 'Ainda não consultado.') : 'Servidor de KEYs não configurado.');
         box.appendChild(h('p', { class: 'note dim' }, info));
         box.appendChild(h('div', { class: 'row gap' }, U.btn('Atualizar do servidor', { icon: 'refresh', onClick: function (e) { var b = e.currentTarget; b.disabled = true; A.refresh().then(function (r) { draw(r.ok ? null : M.get(r.code).title + ' — ' + M.get(r.code).text + ' Mostrando o último status conhecido.'); if (r.ok) J.toast('Atualizado', 'ok'); else J.toast(M.get(r.code).title, 'warn'); }); } }), U.link('#/ativar', 'Ativar outra KEY', 'ghost')));
@@ -165,9 +167,10 @@
   function check(force) {
     if (!A.configured() || !A.state.acct()) return;
     if (!force && Date.now() - last < 60000) return; last = Date.now();
+    var era = A.state.isVip();
     A.refresh().then(function (r) {
       if (r.ok) { A.sync.push(false); A.stats.push(false); }
-      var p = J.router.parse().path; if (!A.guard.allowsRoute(p)) J.router.render();
+      var p = J.router.parse().path; if (!A.guard.allowsRoute(p) || (p === 'menu' && era !== A.state.isVip())) J.router.render();
     });
   }
   J.bus.on('ready', function () { check(true); });

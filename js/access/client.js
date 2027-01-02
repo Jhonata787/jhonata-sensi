@@ -70,6 +70,9 @@
       });
     },
     rotateRecovery: function () { return req('POST', '/recovery', {}, true).then(function (r) { if (r.ok && r.json.recovery) { var a = A.state.acct(); if (a) { a.rec = r.json.recovery; A.state.setAcct(a); } return { ok: true, recovery: r.json.recovery }; } return r; }); },
+    vipSensi: function (body) {
+      return req('POST', '/vip/sensi', body, true).then(function (r) { if (r.http === 403 && r.json && r.json.code === 'not_vip') r.code = 'not_vip'; return r; });
+    },
     avatar: function () { return req('GET', '/avatar', undefined, true); },
     pushStats: function (s) { return req('PUT', '/stats', s, true); },
     saveData: function (obj) { return req('PUT', '/data', obj, true); },
