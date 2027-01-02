@@ -131,6 +131,14 @@
       var l = J.history.all().slice(0, 6);
       if (!l.length) page.appendChild(h('p', { class: 'note' }, 'Nada registrado ainda.'));
       else page.appendChild(h('div', { class: 'stack tight' }, l.map(function (r) { return item('#/historico', 'history', r.title, J.timeAgo(r.ts)); })));
+      if (J.access && J.access.state.isVip()) {
+        var todas = J.history.all().filter(function (r) { return r.type === 'sensi' && r.data && r.data.values; });
+        page.appendChild(U.sec('05', 'VIP · por mira'));
+        page.appendChild(todas.length ? h('div', { class: 'panel vip-card' }, U.kv(D.FIELDS.map(function (f) {
+          var v = todas.map(function (r) { return +r.data.values[f.k] || 0; });
+          return [f.l, 'média ' + Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) + ' · ' + Math.min.apply(null, v) + ' a ' + Math.max.apply(null, v)];
+        })), h('p', { class: 'note dim' }, 'Sobre ' + todas.length + (todas.length === 1 ? ' registro' : ' registros') + ' do histórico deste aparelho.')) : h('p', { class: 'note' }, 'Gere uma sensibilidade para ver os números.'));
+      }
       page.appendChild(h('div', { class: 'mt2' }, U.link('#/conquistas', 'Ver conquistas')));
     }
   });

@@ -73,6 +73,7 @@
     vipSensi: function (body) {
       return req('POST', '/vip/sensi', body, true).then(function (r) { if (r.http === 403 && r.json && r.json.code === 'not_vip') r.code = 'not_vip'; return r; });
     },
+    prices: function () { return req('GET', '/prices', undefined, true); },
     avatar: function () { return req('GET', '/avatar', undefined, true); },
     pushStats: function (s) { return req('PUT', '/stats', s, true); },
     saveData: function (obj) { return req('PUT', '/data', obj, true); },

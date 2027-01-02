@@ -132,11 +132,13 @@
     set: function (patch) { var s = Object.assign(JS.settings.get(), patch); JS.store.set('settings', s); JS.settings.apply(); JS.bus.emit('settings', s); return s; },
     reset: function () { JS.store.remove('settings'); JS.settings.apply(); JS.bus.emit('settings', JS.settings.get()); },
     apply: function () {
-      var s = JS.settings.get(), r = document.documentElement, A = (JS.data && JS.data.ACCENTS) || {}, ac = A[s.accent] || A.red;
+      var s = JS.settings.get(), r = document.documentElement, A = (JS.data && JS.data.ACCENTS) || {};
+      /* cor VIP sem VIP ativo: usa a padrão, sem apagar a escolha (volta quando renovar) */
+      var vipOk = !!(JS.access && JS.access.state && JS.access.client && JS.access.state.isVip()), key = A[s.accent] && A[s.accent].vip && !vipOk ? DEF.accent : s.accent, ac = A[key] || A.red;
       var theme = s.theme === 'amoled' || s.theme === 'light' ? s.theme : 'dark';
       r.setAttribute('data-theme', theme);
       r.setAttribute('data-motion', s.motion);
-      r.setAttribute('data-accent', A[s.accent] ? s.accent : 'red');
+      r.setAttribute('data-accent', A[key] ? key : 'red');
       r.setAttribute('data-intens', s.intensity === 'low' || s.intensity === 'high' ? s.intensity : 'normal');
       r.setAttribute('data-cards', s.cards === 'glass' || s.cards === 'outline' ? s.cards : 'solid');
       r.setAttribute('data-corners', s.corners === 'round' ? 'round' : 'cut');

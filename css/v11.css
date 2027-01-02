@@ -85,3 +85,4 @@ body::before{background-size:44px 44px}
 .vip-btn{background:linear-gradient(135deg,#ffe9ad,#f2c867 50%,#c2902f)!important;color:#241800!important;border-color:#ffe6a3!important}
 .vip-ben{display:flex;gap:12px;align-items:flex-start}.vip-ben>.ico{color:#f2c867;flex:none}.vip-ben b,.vip-ben small{display:block}.vip-ben small{opacity:.7}
 .vip-card{border-color:rgba(242,200,103,.28)}
+[data-accent="gold"] .btn:not(.ghost){background:linear-gradient(135deg,#ffe9ad,#f2c867 50%,#c2902f);color:#241800}

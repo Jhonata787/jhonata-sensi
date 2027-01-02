@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var J = window.JS, h = J.h, U = J.ui, A = J.access, D = J.data, X = J.util, DAY = 86400000;
-  var BENEFICIOS = [['crosshair', 'Gerador VIP', 'Três variações da sua sensi, ajustadas à sua capa e ao controle da mira.'], ['star', 'Selo VIP', 'Selo dourado na tela inicial.'], ['check', 'Tudo do Normal', 'Todas as ferramentas comuns continuam liberadas.']];
+  var BENEFICIOS = [['crosshair', 'Gerador VIP', 'Três variações da sua sensi, ajustadas à sua capa e ao controle da mira.'], ['star', 'Selo VIP', 'Selo dourado na tela inicial.'], ['sun', 'Tema Dourado', 'Cor exclusiva em Personalizar.'], ['gauge', 'Estatísticas VIP', 'Média, mínima e máxima de cada mira no seu histórico.'], ['check', 'Tudo do Normal', 'Todas as ferramentas comuns continuam liberadas.']];
   var fmt = function (t) { return t ? new Date(t).toLocaleDateString('pt-BR') : '—'; };
 
   J.vipBadge = function () { return A.state.isVip() ? h('a', { class: 'vip-selo', href: '#/vip', 'aria-label': 'Conta VIP: abrir Central VIP' }, J.icon('star', 's'), 'VIP') : null; };
@@ -10,7 +10,7 @@
   J.router.add('vip', {
     title: 'Central VIP', parent: 'menu', tab: 'menu',
     render: function (page) {
-      var box = h('div', { class: 'stack' }); page.appendChild(box);
+      var box = h('div', { class: 'stack' }), precos = []; page.appendChild(box);
       function draw() {
         J.empty(box);
         var s = A.state.get(), vip = A.state.isVip(), left = vip && !s.permanent && s.expiresAt ? Math.max(0, Math.ceil((s.expiresAt - A.state.now()) / DAY)) : null;
@@ -21,12 +21,16 @@
           box.appendChild(h('a', { class: 'btn block vip-btn', href: '#/vip-gerador' }, J.icon('crosshair', 's'), h('span', { class: 't' }, 'Abrir Gerador VIP')));
         }
         box.appendChild(h('div', { class: 'panel stack tight' }, h('h3', { class: 'mini' }, 'Benefícios'), BENEFICIOS.map(function (b) { return h('div', { class: 'vip-ben' }, J.icon(b[0]), h('span', null, h('b', null, b[1]), h('small', null, b[2]))); })));
+        if (precos.length) box.appendChild(h('div', { class: 'panel stack tight' }, h('h3', { class: 'mini' }, 'Preços'), U.kv(precos.map(function (x) { return [(x.tier === 'vip' ? 'VIP' : 'Normal') + ' · ' + (x.days == null ? 'Permanente' : x.days + (x.days === 1 ? ' dia' : ' dias')), (x.cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })]; })), h('p', { class: 'note dim' }, 'O pagamento é combinado direto com o administrador.')));
         box.appendChild(h('div', { class: 'panel stack tight' }, h('h3', { class: 'mini' }, 'Renovação'),
           h('p', { class: 'note' }, 'Peça uma KEY VIP ao administrador e ative aqui. Os dias de VIP se somam, e os dias Normal que você já tem ficam guardados enquanto o VIP vale.'),
           U.link('#/ativar', vip ? 'Renovar com outra KEY' : 'Ativar KEY VIP', 'btn sm')));
       }
       draw();
-      if (A.configured() && A.state.acct()) A.refresh().then(function () { if (document.body.contains(box)) draw(); });
+      if (A.configured() && A.state.acct()) {
+        A.refresh().then(function () { if (document.body.contains(box)) draw(); });
+        A.client.prices().then(function (r) { if (r.ok && r.json && Array.isArray(r.json.items)) { precos = r.json.items; if (document.body.contains(box)) draw(); } });
+      }
     }
   });
 

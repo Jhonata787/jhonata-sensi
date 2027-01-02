@@ -304,6 +304,7 @@
     green: { l: 'Verde', c: '#1fae6e', c2: '#3ecf8e', d: '#0e4a31', g: 'rgba(31,174,110,.18)' },
     orange: { l: 'Laranja', c: '#f08a1c', c2: '#ffab4a', d: '#5d3407', g: 'rgba(240,138,28,.18)' },
     neon: { l: 'Neon 11', c: '#3b82f6', c2: '#22d3ee', d: '#10275c', g: 'rgba(34,211,238,.18)' },
-    violet: { l: 'Violeta', c: '#8b5cf6', c2: '#b093ff', d: '#35206b', g: 'rgba(139,92,246,.18)' }
+    violet: { l: 'Violeta', c: '#8b5cf6', c2: '#b093ff', d: '#35206b', g: 'rgba(139,92,246,.18)' },
+    gold: { l: 'Dourado VIP', vip: true, c: '#c9962f', c2: '#f2c867', d: '#4a3408', g: 'rgba(242,200,103,.2)' }
   };
 })();

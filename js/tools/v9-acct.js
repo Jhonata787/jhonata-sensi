@@ -135,7 +135,7 @@
       var sw = h('div', { class: 'swatches', role: 'group', 'aria-label': 'Cor de destaque' });
       Object.keys(D.ACCENTS).forEach(function (k) {
         var a = D.ACCENTS[k], on = s.accent === k;
-        sw.appendChild(h('button', { type: 'button', class: 'swatch' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': a.l, style: { '--c': a.c }, onClick: function () { set({ accent: k }); } }, h('i'), h('span', null, a.l)));
+        sw.appendChild(h('button', { type: 'button', class: 'swatch' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': a.l, style: { '--c': a.c }, onClick: function () { if (a.vip && !J.access.state.isVip()) return J.router.go('vip'); set({ accent: k }); } }, h('i'), h('span', null, a.l)));
       });
       page.appendChild(sw);
       page.appendChild(U.sec('03', 'Cartões e cantos'));

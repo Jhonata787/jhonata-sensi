@@ -174,6 +174,7 @@
     });
   }
   J.bus.on('ready', function () { check(true); });
+  J.bus.on('access:changed', function () { J.settings.apply(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); else if (A.configured() && A.state.acct()) A.sync.push(false); });
   setInterval(function () { if (A.configured() && A.state.acct() && !A.guard.allowsRoute(J.router.parse().path)) J.router.render(); }, 60000);
 })();
